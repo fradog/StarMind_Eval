@@ -6,6 +6,7 @@ An independent, open evaluation of the technical challenges of the **StarMind** 
 
 ## Why this project exists
 
+The proposed StarMind Constellation is a fascinating way to capture solar energy for use in power hungry computing. The feasibility has been questioned by various communities, and I wanted my own analysis based on first principles and transparency of all parameters and foreseeable impacts. 
 [EDIT: 2-3 sentences in your own words. What is StarMind, and why do you want to evaluate it? For example: what claim or proposal prompted this, and what question are you trying to answer?]
 
 ## Scope
@@ -41,7 +42,7 @@ More modules and documents are planned (see *Roadmap*).
 | Parameter | Value | Source |
 |-----------|-------|--------|
 | Heat load | 175 kW | [EDIT: source] |
-| Orbit altitude | 700 km | [EDIT: source] |
+| Orbit altitude | 700 - 1000 km | [EDIT: source] |
 | Radiator area | 150 m² | [EDIT: source] |
 | Max junction (GPU) temperature | 95 °C | [EDIT: source] |
 | Junction-to-radiator temperature drop | 30 K | Placeholder, needs derivation |
