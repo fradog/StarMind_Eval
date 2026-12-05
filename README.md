@@ -40,6 +40,9 @@ This project looks at three groups of questions.
 | `config/average_load_120kw.json` | Scenario using SpaceX's 120 kW average load instead of the 150 kW peak. |
 | `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
+| `src/starmind/sensitivity.py` | Junction-temperature sensitivity analysis: what must be true for the radiator to work. |
+| `docs/analysis_junction_temperature.md` | Written findings and figures from that analysis. |
+| `figures/` | Figures produced by the analysis. |
 | `tests/` | Automated tests. Run them with `python -m pytest`. |
 | `.github/workflows/tests.yml` | Runs the tests automatically on GitHub after every commit. |
 | `pyproject.toml`, `requirements.txt` | Project setup and required libraries. |
@@ -85,6 +88,9 @@ python -m starmind.thermal --beta 30 --config config/my_case.json
 
 # Print results without the plot
 python -m starmind.thermal --beta 30 --no-plot
+
+# Junction-temperature sensitivity analysis (add --plot to save figures)
+python -m starmind.sensitivity
 ```
 
 You can also change assumptions from Python code:
@@ -113,6 +119,7 @@ All tests should pass. If you change an assumption's source note in `assumptions
 - [x] Make assumptions adjustable inputs (Python, JSON file, command line)
 - [x] First pass at sources for every assumption (see `docs/assumptions.md`)
 - [x] Defaults now follow SpaceX's published figures
+- [x] Junction-temperature sensitivity analysis (see `docs/analysis_junction_temperature.md`)
 - [ ] Resolve items marked UNVERIFIED
 - [ ] Add end-of-life coating degradation and radiator fin efficiency
 - [ ] Solar array and battery sizing (`power.py`)
