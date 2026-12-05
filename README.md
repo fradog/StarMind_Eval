@@ -13,7 +13,7 @@ An independent, open evaluation of the technical challenges of the **StarMind** 
 This project looks at three groups of questions.
 
 ### 1. Technical feasibility
-- Can the spacecraft reject its waste heat (about 175 kW assumed) with a radiator of reasonable size and mass?
+- Can the spacecraft reject its waste heat (about 150 kW peak, per SpaceX) with a radiator of reasonable size and mass?
 - How does radiator temperature change over an orbit, across seasons (solar beta angle), and between eclipse and sunlight?
 - What solar array area, battery capacity and mass does that power level require?
 
@@ -35,7 +35,8 @@ This project looks at three groups of questions.
 | `src/starmind/thermal.py` | Orbital thermal simulation of the radiator (steady-state sizing and a transient temperature trace). Physics and plotting only. |
 | `src/starmind/assumptions.py` | Every adjustable input in one place, with units, valid ranges and source notes. |
 | `config/default_assumptions.json` | The default values as a file you can copy and edit to run your own cases. |
-| `config/spacex_published.json` | A ready-made scenario using SpaceX's published AI1 figures. |
+| `config/average_load_120kw.json` | Scenario using SpaceX's 120 kW average load instead of the 150 kW peak. |
+| `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
 | `pyproject.toml`, `requirements.txt` | Project setup and required libraries. |
 
@@ -70,8 +71,9 @@ python -m starmind.thermal --beta 30
 # Override individual assumptions (repeat --set as needed)
 python -m starmind.thermal --beta 30 --set power_w=200000 --set rad_area_m2=170
 
-# Run with SpaceX's published AI1 figures (150 kW, 600 km, 110 m²)
-python -m starmind.thermal --beta 30 --config config/spacex_published.json
+# Defaults follow SpaceX's published AI1 figures (150 kW peak, 600 km, 110 m²).
+# Try the 120 kW average-load case:
+python -m starmind.thermal --beta 30 --config config/average_load_120kw.json
 
 # Use a file of your own: copy config/default_assumptions.json,
 # keep only the lines you want to change, and point to it
@@ -97,7 +99,8 @@ print(result.area_worst_case_m2)
 - [x] Separate the physics code from plotting and user input
 - [x] Make assumptions adjustable inputs (Python, JSON file, command line)
 - [x] First pass at sources for every assumption (see `docs/assumptions.md`)
-- [ ] Resolve items marked UNVERIFIED, and decide whether defaults should follow SpaceX's published figures
+- [x] Defaults now follow SpaceX's published figures
+- [ ] Resolve items marked UNVERIFIED
 - [ ] Add end-of-life coating degradation and radiator fin efficiency
 - [ ] Solar array and battery sizing (`power.py`)
 - [ ] Debris, collision and decay analysis (`debris.py`)
