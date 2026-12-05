@@ -6,9 +6,9 @@ Source labels: **Author's assumption** means the value is the project author's c
 
 | Name | Default | Units | Allowed range | Description | Source |
 |------|---------|-------|---------------|-------------|--------|
-| `power_w` | 175000 | W | > 0 | Waste heat the radiator must reject | Author's assumption. SpaceX publishes 150 kW peak / 120 kW average compute payload [R1]; 175 kW is not a published figure |
-| `altitude_km` | 700 | km | > 0 | Circular orbit altitude | Author's assumption. Reported operating altitude is about 600 km [R2]; FCC-authorized shells span 500 to 1,002 km [R4] |
-| `rad_area_m2` | 150 | m² | > 0 | Area of ONE face of the radiator (both faces radiate) | Author's assumption. SpaceX publishes 110 m² of deployable radiators that reject heat from both sides [R2][R3] |
+| `power_w` | 150000 | W | > 0 | Waste heat the radiator must reject (peak design case) | SpaceX published peak compute payload, 150 kW [R1]. Assumes all electrical power becomes heat; the 120 kW average is in config/average_load_120kw.json |
+| `altitude_km` | 600 | km | > 0 | Circular orbit altitude | Reported operating altitude, about 600 km [R2] (secondary source); FCC-authorized shells span 500 to 1,002 km [R4] |
+| `rad_area_m2` | 110 | m² | > 0 | Area of ONE face of the radiator (both faces radiate) | SpaceX published figure, 110 m² of deployable radiators that reject heat from both sides [R2][R3] (secondary sources) |
 | `rad_nadir_angle_deg` | 90 | deg | 0 to 180 | Angle between radiator face normal and straight down (90 = vertical blade, 0 or 180 = horizontal plate) | Design choice. SpaceX describes radiators held edge-on to the Sun [R3] |
 | `t_junction_limit_c` | 95 | °C | -100 to 300 | Maximum allowed GPU junction temperature | Author's assumption; UNVERIFIED. No official limit found for the Rubin GPUs. NVIDIA lists 88 to 90 °C maximum GPU temperature for recent GeForce cards [R13] |
 | `dt_junction_to_rad_k` | 30 | K | > 0 | Temperature drop from GPU junction to radiator surface (cold plate, coolant loop, pump) | Author's placeholder; needs a loop design. For reference, NVIDIA validates 45 °C coolant inlet in its liquid-cooled racks [R12] |
@@ -31,7 +31,7 @@ Source labels: **Author's assumption** means the value is the project author's c
 - **In Python:** `run_orbital_thermal_sim(0, power_w=200e3)`
 - **From a file:** copy `config/default_assumptions.json`, keep only the lines you want to change, then run `python -m starmind.thermal --config my_case.json`
 - **From the command line:** `python -m starmind.thermal --set power_w=200000 --set emissivity=0.85`
-- **Published SpaceX figures:** `python -m starmind.thermal --config config/spacex_published.json`
+- **Ready-made scenarios:** `config/average_load_120kw.json` (SpaceX average load) and `config/original_draft.json` (the first-draft values: 175 kW, 700 km, 150 m²)
 
 ## References
 
