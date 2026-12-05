@@ -1,1 +1,21 @@
-
+{
+  "power_w": 175000.0,
+  "altitude_km": 700.0,
+  "rad_area_m2": 150.0,
+  "rad_nadir_angle_deg": 90.0,
+  "t_junction_limit_c": 95.0,
+  "dt_junction_to_rad_k": 30.0,
+  "emissivity": 0.9,
+  "solar_absorptivity": 0.15,
+  "rad_mass_kg": 975.0,
+  "coolant_mass_kg": 45.0,
+  "server_mass_kg": 520.0,
+  "rad_cp_j_kg_k": 900.0,
+  "coolant_cp_j_kg_k": 4700.0,
+  "server_cp_j_kg_k": 600.0,
+  "solar_flux_w_m2": 1361.0,
+  "earth_albedo": 0.3,
+  "earth_ir_w_m2": 237.0,
+  "steps": 720,
+  "n_orbits": 5
+}
