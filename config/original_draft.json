@@ -1,0 +1,6 @@
+{
+  "_comment": "The values in the first draft of the model, kept for comparison. The 175 kW figure was produced by an AI assistant and is NOT a published SpaceX number. Altitude and radiator area were also the draft's own choices.",
+  "power_w": 175000,
+  "altitude_km": 700,
+  "rad_area_m2": 150
+}

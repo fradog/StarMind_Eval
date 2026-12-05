@@ -1,7 +1,7 @@
 {
-  "power_w": 175000.0,
-  "altitude_km": 700.0,
-  "rad_area_m2": 150.0,
+  "power_w": 150000.0,
+  "altitude_km": 600.0,
+  "rad_area_m2": 110.0,
   "rad_nadir_angle_deg": 90.0,
   "t_junction_limit_c": 95.0,
   "dt_junction_to_rad_k": 30.0,
