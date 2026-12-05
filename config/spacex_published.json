@@ -1,9 +1,0 @@
-{
-  "_comment": "Scenario using SpaceX's published AI1 figures instead of the project defaults. Everything not listed here keeps its default value.",
-  "_source_power_w": "150 kW peak compute payload (SpaceX StarMind page). The 120 kW average would be 120000.",
-  "_source_altitude_km": "About 600 km operating altitude, as reported by Notebookcheck citing SpaceX.",
-  "_source_rad_area_m2": "110 m2 of deployable double-sided radiators, as reported by Notebookcheck and Aviation Week.",
-  "power_w": 150000,
-  "altitude_km": 600,
-  "rad_area_m2": 110
-}
