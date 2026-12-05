@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 Orbital thermal model for the StarMind radiator.
 
@@ -105,6 +106,7 @@ class ThermalResult:
     eclipse_min: float
     peak_sun_w_m2: float
     peak_albedo_w_m2: float
+    q_abs_mean_w_m2: float    # Orbit-average absorbed flux per face, W/m^2
     min_net_q: float
     avg_net_q: float
     max_net_q: float
@@ -224,6 +226,7 @@ def run_orbital_thermal_sim(beta_angle_deg, assumptions=None,
         eclipse_min=eclipse_min,
         peak_sun_w_m2=float(np.max(q_sun_arr)),
         peak_albedo_w_m2=float(np.max(q_alb_arr)),
+        q_abs_mean_w_m2=float(np.mean(q_ir_arr + q_alb_arr + q_sun_arr)),
         min_net_q=min_net_q,
         avg_net_q=avg_net_q,
         max_net_q=max_net_q,
