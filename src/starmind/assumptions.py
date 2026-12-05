@@ -55,21 +55,22 @@ class ThermalAssumptions:
 
     # --- Mission / orbit --------------------------------------------------
     power_w: float = _param(
-        175e3, "W", "Waste heat the radiator must reject",
-        "Author's assumption. SpaceX publishes 150 kW peak / 120 kW average "
-        "compute payload [R1]; 175 kW is not a published figure",
+        150e3, "W", "Waste heat the radiator must reject (peak design case)",
+        "SpaceX published peak compute payload, 150 kW [R1]. Assumes all "
+        "electrical power becomes heat; the 120 kW average is in "
+        "config/average_load_120kw.json",
         positive=True)
     altitude_km: float = _param(
-        700.0, "km", "Circular orbit altitude",
-        "Author's assumption. Reported operating altitude is about 600 km "
-        "[R2]; FCC-authorized shells span 500 to 1,002 km [R4]",
+        600.0, "km", "Circular orbit altitude",
+        "Reported operating altitude, about 600 km [R2] (secondary source); "
+        "FCC-authorized shells span 500 to 1,002 km [R4]",
         positive=True)
 
     # --- Radiator geometry ------------------------------------------------
     rad_area_m2: float = _param(
-        150.0, "m²", "Area of ONE face of the radiator (both faces radiate)",
-        "Author's assumption. SpaceX publishes 110 m² of deployable "
-        "radiators that reject heat from both sides [R2][R3]",
+        110.0, "m²", "Area of ONE face of the radiator (both faces radiate)",
+        "SpaceX published figure, 110 m² of deployable radiators that "
+        "reject heat from both sides [R2][R3] (secondary sources)",
         positive=True)
     rad_nadir_angle_deg: float = _param(
         90.0, "deg", "Angle between radiator face normal and straight down "
@@ -321,8 +322,10 @@ def assumptions_markdown() -> str:
         "`python -m starmind.thermal --config my_case.json`",
         "- **From the command line:** "
         "`python -m starmind.thermal --set power_w=200000 --set emissivity=0.85`",
-        "- **Published SpaceX figures:** "
-        "`python -m starmind.thermal --config config/spacex_published.json`",
+        "- **Ready-made scenarios:** "
+        "`config/average_load_120kw.json` (SpaceX average load) and "
+        "`config/original_draft.json` (the first-draft values: 175 kW, "
+        "700 km, 150 m²)",
         "",
         "## References",
         "",
