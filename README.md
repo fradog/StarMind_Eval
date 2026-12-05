@@ -1,5 +1,7 @@
 # StarMind_Eval
 
+![Tests](https://github.com/fradog/StarMind_Eval/actions/workflows/tests.yml/badge.svg)
+
 An independent, open evaluation of the technical challenges of the **StarMind** orbital satellite concept, and of its potential impact on both the **terrestrial environment** and the **space environment around Earth**.
 
 > **Status: early draft / work in progress.** Models are simple first-pass estimates and have not been peer reviewed. Numbers will change as assumptions are refined and sourced.
@@ -39,6 +41,7 @@ This project looks at three groups of questions.
 | `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
 | `tests/` | Automated tests. Run them with `python -m pytest`. |
+| `.github/workflows/tests.yml` | Runs the tests automatically on GitHub after every commit. |
 | `pyproject.toml`, `requirements.txt` | Project setup and required libraries. |
 
 More modules and documents are planned (see *Roadmap*).
