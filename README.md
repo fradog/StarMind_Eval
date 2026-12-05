@@ -38,6 +38,7 @@ This project looks at three groups of questions.
 | `config/average_load_120kw.json` | Scenario using SpaceX's 120 kW average load instead of the 150 kW peak. |
 | `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
+| `tests/` | Automated tests. Run them with `python -m pytest`. |
 | `pyproject.toml`, `requirements.txt` | Project setup and required libraries. |
 
 More modules and documents are planned (see *Roadmap*).
@@ -92,10 +93,19 @@ result = run_orbital_thermal_sim(30, power_w=200e3, emissivity=0.85)
 print(result.area_worst_case_m2)
 ```
 
+## Running the tests
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+All tests should pass. If you change an assumption's source note in `assumptions.py`, regenerate the docs with `python -m starmind.assumptions --write-docs`, or the "docs are up to date" test will fail.
+
 ## Roadmap
 
 - [x] Fix eclipse-duration calculation for non-zero beta angles
-- [ ] Add automated tests (eclipse duration, assumption validation)
+- [x] Add automated tests (eclipse duration, view factors, assumption validation, config and docs consistency)
 - [x] Separate the physics code from plotting and user input
 - [x] Make assumptions adjustable inputs (Python, JSON file, command line)
 - [x] First pass at sources for every assumption (see `docs/assumptions.md`)
