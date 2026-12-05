@@ -35,6 +35,7 @@ This project looks at three groups of questions.
 | `src/starmind/thermal.py` | Orbital thermal simulation of the radiator (steady-state sizing and a transient temperature trace). Physics and plotting only. |
 | `src/starmind/assumptions.py` | Every adjustable input in one place, with units, valid ranges and source notes. |
 | `config/default_assumptions.json` | The default values as a file you can copy and edit to run your own cases. |
+| `config/spacex_published.json` | A ready-made scenario using SpaceX's published AI1 figures. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
 | `pyproject.toml`, `requirements.txt` | Project setup and required libraries. |
 
@@ -42,7 +43,7 @@ More modules and documents are planned (see *Roadmap*).
 
 ## Assumptions
 
-All assumptions are adjustable inputs. The full list, with units, allowed ranges and sources (or **TBD** where a citation is still needed), is in [`docs/assumptions.md`](docs/assumptions.md).
+All assumptions are adjustable inputs. The full list, with units, allowed ranges, sources and a reference list (items marked **UNVERIFIED** still need a citation), is in [`docs/assumptions.md`](docs/assumptions.md).
 
 ## How to run it
 
@@ -69,6 +70,9 @@ python -m starmind.thermal --beta 30
 # Override individual assumptions (repeat --set as needed)
 python -m starmind.thermal --beta 30 --set power_w=200000 --set rad_area_m2=170
 
+# Run with SpaceX's published AI1 figures (150 kW, 600 km, 110 m²)
+python -m starmind.thermal --beta 30 --config config/spacex_published.json
+
 # Use a file of your own: copy config/default_assumptions.json,
 # keep only the lines you want to change, and point to it
 python -m starmind.thermal --beta 30 --config config/my_case.json
@@ -92,7 +96,8 @@ print(result.area_worst_case_m2)
 - [ ] Add automated tests (eclipse duration, assumption validation)
 - [x] Separate the physics code from plotting and user input
 - [x] Make assumptions adjustable inputs (Python, JSON file, command line)
-- [ ] Fill in a source for every assumption marked TBD in `docs/assumptions.md`
+- [x] First pass at sources for every assumption (see `docs/assumptions.md`)
+- [ ] Resolve items marked UNVERIFIED, and decide whether defaults should follow SpaceX's published figures
 - [ ] Add end-of-life coating degradation and radiator fin efficiency
 - [ ] Solar array and battery sizing (`power.py`)
 - [ ] Debris, collision and decay analysis (`debris.py`)
