@@ -235,6 +235,22 @@ def test_keyword_overrides_do_not_change_the_object_passed_in():
     assert custom.power_w == ThermalAssumptions().power_w
 
 
+def test_heat_balance_closes_at_steady_state():
+    """Once settled, heat rejected (emission minus absorbed) equals the heat load.
+
+    Checks the transient simulation against a simple independent energy balance,
+    using a case with almost no orbit-to-orbit variation (beta = 85, no eclipse).
+    """
+    from starmind.thermal import SIGMA, SPACE_TEMP_K
+
+    r = run_orbital_thermal_sim(85, track_sun_yaw=True)
+    a = r.assumptions
+    t_k = r.t_trace_c + 273.15
+    emitted = (2 * a.emissivity * SIGMA * (t_k**4 - SPACE_TEMP_K**4)).mean()
+    rejected_w = (emitted - r.q_abs_mean_w_m2) * a.rad_area_m2
+    assert rejected_w == pytest.approx(a.power_w, rel=0.01)
+
+
 # ---------------------------------------------------------------------------
 # Regression ("golden value") checks for the default assumptions at beta = 0
 # If you change the physics or defaults on purpose, update these numbers.
