@@ -10,12 +10,14 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned (not 'ubuntu-latest') so a GitHub image upgrade can't change results
+    # unexpectedly. Change the version number when GitHub retires this image.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         # The oldest and a recent Python version the project supports
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.10", "3.12"]
 
     steps:
       - name: Get the code
