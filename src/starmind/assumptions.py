@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-All adjustable assumptions for the StarMind thermal model, in one place.
+All adjustable assumptions for the StarMind models, in one place.
 
 Why this file exists
 --------------------
@@ -8,8 +8,8 @@ Instead of numbers buried inside the physics code, every assumption lives here
 as a named, documented value with units, a valid range and a source note.
 That gives you three ways to change them without touching the physics:
 
-1. In Python:      ThermalAssumptions(power_w=200e3, rad_area_m2=180)
-2. From a file:    ThermalAssumptions.from_json("config/my_case.json")
+1. In Python:      Assumptions(power_w=200e3, rad_area_m2=180)
+2. From a file:    Assumptions.from_json("config/my_case.json")
 3. From the command line (see thermal.py):  --set power_w=200000
 
 The same definitions also generate docs/assumptions.md, so the documentation
@@ -23,11 +23,15 @@ import json
 import sys
 from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, Union
+
+# Order in which groups appear in the generated documentation
+GROUP_ORDER = ["Mission", "Radiator and thermal", "Environment",
+               "Power system", "Numerical settings"]
 
 
 def _param(default, units, description, source="Not yet sourced",
-           positive=False, min_value=None, max_value=None):
+           positive=False, min_value=None, max_value=None, group="Other"):
     """Declare one assumption: its default value plus descriptive metadata.
 
     positive=True means the value must be strictly greater than zero.
@@ -40,115 +44,196 @@ def _param(default, units, description, source="Not yet sourced",
         "positive": positive,
         "min_value": min_value,
         "max_value": max_value,
+        "group": group,
     })
 
 
 @dataclass(frozen=True)
-class ThermalAssumptions:
-    """Every adjustable input to the orbital thermal model.
+class Assumptions:
+    """Every adjustable input to the StarMind models (thermal and power).
 
-    'frozen=True' means a ThermalAssumptions object can't be changed after it
-    is created. To try a variation, make a modified copy with
-    .with_overrides(...). This prevents accidentally changing a setting in one
-    place and having it silently affect another.
+    'frozen=True' means an Assumptions object can't be changed after it is
+    created. To try a variation, make a modified copy with .with_overrides(...).
+    This prevents accidentally changing a setting in one place and having it
+    silently affect another.
     """
 
-    # --- Mission / orbit --------------------------------------------------
+    # --- Mission ----------------------------------------------------------
     power_w: float = _param(
-        150e3, "W", "Waste heat the radiator must reject (peak design case)",
-        "SpaceX published peak compute payload, 150 kW [R1]. Assumes all "
-        "electrical power becomes heat; the 120 kW average is in "
-        "config/average_load_120kw.json",
-        positive=True)
+        250e3, "W", "Peak compute power; also the peak heat the radiator "
+        "must reject",
+        "SpaceX published peak compute payload, up to 250 kW [R15][R16]. "
+        "All electrical power is assumed to become heat. Superseded June "
+        "2026 design: 150 kW [R1]",
+        positive=True, group="Mission")
+    avg_load_w: float = _param(
+        175e3, "W", "Average compute power",
+        "SpaceX published average compute payload, 175 kW [R15][R16]. "
+        "Superseded June 2026 design: 120 kW [R1]",
+        positive=True, group="Mission")
     altitude_km: float = _param(
         600.0, "km", "Circular orbit altitude",
         "Reported operating altitude, about 600 km [R2] (secondary source); "
         "FCC-authorized shells span 500 to 1,002 km [R4]",
-        positive=True)
+        positive=True, group="Mission")
+    ltan_hours: float = _param(
+        6.0, "hours", "Local time of the orbit's ascending node on the "
+        "sun-synchronous orbit (6 = dawn-dusk)",
+        "Author's assumption. SpaceX says sun-synchronous orbit for "
+        "'continuous solar power' [R1] but has not published the local time; "
+        "dawn-dusk keeps the Sun angle high [R19]",
+        min_value=0.0, max_value=24.0, group="Mission")
+    vehicle_kw_per_ton: float = _param(
+        75.0, "kW/ton", "Published vehicle efficiency (compute power per "
+        "tonne of whole satellite)",
+        "SpaceX published figure, 75 kW per ton [R16]; the reference power "
+        "(peak or average) is not stated. Superseded June design: 70 [R1]",
+        positive=True, group="Mission")
 
-    # --- Radiator geometry ------------------------------------------------
+    # --- Radiator and thermal --------------------------------------------
     rad_area_m2: float = _param(
-        110.0, "m²", "Area of ONE face of the radiator (both faces radiate)",
-        "SpaceX published figure, 110 m² of deployable radiators that "
-        "reject heat from both sides [R2][R3] (secondary sources)",
-        positive=True)
+        160.0, "m²", "Area of ONE face of the radiator (both faces radiate)",
+        "SpaceX published 160 m² deployable liquid radiator [R15]. At 250 kW "
+        "that is about 1,560 W/m² [R18]. Superseded June design: 110 m² "
+        "[R2][R3]",
+        positive=True, group="Radiator and thermal")
     rad_nadir_angle_deg: float = _param(
         90.0, "deg", "Angle between radiator face normal and straight down "
         "(90 = vertical blade, 0 or 180 = horizontal plate)",
         "Design choice. SpaceX describes radiators held edge-on to the Sun "
-        "[R3]", min_value=0.0, max_value=180.0)
-
-    # --- Thermal limits ---------------------------------------------------
+        "[R3]", min_value=0.0, max_value=180.0,
+        group="Radiator and thermal")
     t_junction_limit_c: float = _param(
         95.0, "°C", "Maximum allowed GPU junction temperature",
         "Author's assumption; UNVERIFIED. No official limit found for the "
         "Rubin GPUs. NVIDIA lists 88 to 90 °C maximum GPU temperature for "
-        "recent GeForce cards [R13]",
-        min_value=-100.0, max_value=300.0)
+        "recent GeForce cards [R13]; one analyst infers 80 to 90 °C chip "
+        "junction temperatures for AI1 [R22]",
+        min_value=-100.0, max_value=300.0, group="Radiator and thermal")
     dt_junction_to_rad_k: float = _param(
         30.0, "K", "Temperature drop from GPU junction to radiator surface "
         "(cold plate, coolant loop, pump)",
         "Author's placeholder; needs a loop design. For reference, NVIDIA "
         "validates 45 °C coolant inlet in its liquid-cooled racks [R12]",
-        positive=True)
-
-    # --- Radiator surface properties -------------------------------------
+        positive=True, group="Radiator and thermal")
     emissivity: float = _param(
         0.90, "-", "Infrared emissivity of the radiator coating",
         "Typical white-paint radiator coating value; NASA's radiator "
-        "coating requirement is 0.9 [R8]", positive=True, max_value=1.0)
+        "coating requirement is 0.9 [R8]",
+        positive=True, max_value=1.0, group="Radiator and thermal")
     solar_absorptivity: float = _param(
         0.15, "-", "Solar absorptivity of the coating (beginning of life; "
         "end-of-life will be higher)",
         "Author's beginning-of-life value. NASA radiator coating requirement "
         "is 0.2 at start and 0.3 at end of life [R8]; degradation is "
-        "reviewed in [R9]", min_value=0.0, max_value=1.0)
-
-    # --- Thermal mass -----------------------------------------------------
+        "reviewed in [R9]",
+        min_value=0.0, max_value=1.0, group="Radiator and thermal")
     rad_mass_kg: float = _param(
         975.0, "kg", "Radiator structure mass",
-        "Author's assumption; no published figure. SpaceX quotes 70 kW per "
-        "ton of vehicle [R1]", positive=True)
+        "Author's assumption; no published figure. SpaceX quotes 75 kW per "
+        "ton of vehicle [R16]",
+        positive=True, group="Radiator and thermal")
     coolant_mass_kg: float = _param(
         45.0, "kg", "Coolant mass in the loop",
-        "Author's assumption; no published figure. SpaceX quotes 70 kW per "
-        "ton of vehicle [R1]", positive=True)
+        "Author's assumption; no published figure. SpaceX quotes 75 kW per "
+        "ton of vehicle [R16]",
+        positive=True, group="Radiator and thermal")
     server_mass_kg: float = _param(
         520.0, "kg", "Server/GPU hardware mass that shares the thermal swing",
-        "Author's assumption; no published figure. SpaceX quotes 70 kW per "
-        "ton of vehicle [R1]", positive=True)
+        "Author's assumption; no published figure. SpaceX quotes 75 kW per "
+        "ton of vehicle [R16]",
+        positive=True, group="Radiator and thermal")
     rad_cp_j_kg_k: float = _param(
         900.0, "J/(kg·K)", "Specific heat of the radiator structure",
         "UNVERIFIED general handbook value for aluminum alloys; "
-        "citation still needed", positive=True)
+        "citation still needed",
+        positive=True, group="Radiator and thermal")
     coolant_cp_j_kg_k: float = _param(
         4700.0, "J/(kg·K)", "Specific heat of the coolant",
         "Liquid ammonia is 4.74 kJ/(kg·K) at 20 °C [R10]. SpaceX has not "
         "named its coolant; ammonia is used on ISS external loops [R11] "
-        "and is a plausible guess [R14]", positive=True)
+        "and is a plausible guess [R14]",
+        positive=True, group="Radiator and thermal")
     server_cp_j_kg_k: float = _param(
         600.0, "J/(kg·K)", "Lumped specific heat of the server hardware",
-        "Author's lumped estimate; not sourced", positive=True)
+        "Author's lumped estimate; not sourced",
+        positive=True, group="Radiator and thermal")
 
     # --- Environment ------------------------------------------------------
     solar_flux_w_m2: float = _param(
         1361.0, "W/m²", "Solar constant at Earth's distance",
-        "Standard solar constant, 1361 W/m² [R7]", positive=True)
+        "Standard solar constant, 1361 W/m² [R7]",
+        positive=True, group="Environment")
     earth_albedo: float = _param(
         0.30, "-", "Average fraction of sunlight Earth reflects",
         "NASA nominal value 0.30, with a 0.25 to 0.35 range [R5][R6]",
-        min_value=0.0, max_value=1.0)
+        min_value=0.0, max_value=1.0, group="Environment")
     earth_ir_w_m2: float = _param(
         237.0, "W/m²", "Average infrared emission of Earth",
-        "NASA nominal value, 237 W/m² [R5]", positive=True)
+        "NASA nominal value, 237 W/m² [R5]",
+        positive=True, group="Environment")
+
+    # --- Power system -----------------------------------------------------
+    array_rated_w: float = _param(
+        210e3, "W", "Solar array rated output in full sunlight (treated as "
+        "beginning of life)",
+        "SpaceX published 210 kW solar array [R15][R16]. Whether this is "
+        "start-of-life, end-of-life or an orbit average is not stated",
+        positive=True, group="Power system")
+    array_specific_power_w_m2: float = _param(
+        250.0, "W/m²", "Array output per square metre of array",
+        "SpaceX design assumption, 250 W/m² [R15][R16]",
+        positive=True, group="Power system")
+    array_degradation_per_year: float = _param(
+        0.0275, "per year", "Fractional loss of array output per year in orbit",
+        "Author's assumption. A triple-junction-cell mission study uses "
+        "2.75% per year [R20]; SpaceX's silicon cells may differ",
+        min_value=0.0, max_value=0.2, group="Power system")
+    design_life_years: float = _param(
+        5.0, "years", "Satellite design life used to find end-of-life array "
+        "output",
+        "Author's assumption; SpaceX has not published a design life",
+        positive=True, group="Power system")
+    array_areal_density_kg_m2: float = _param(
+        1.0, "kg/m²", "Mass of solar array per square metre (cells, "
+        "substrate, deployment structure)",
+        "Author's placeholder; UNVERIFIED. No published figure",
+        positive=True, group="Power system")
+    battery_dod_max: float = _param(
+        0.30, "-", "Maximum battery depth of discharge per orbit",
+        "Typical LEO range is 10 to 40% depth of discharge at about 5,500 "
+        "cycles per year [R21]",
+        positive=True, max_value=1.0, group="Power system")
+    battery_round_trip_eff: float = _param(
+        0.90, "-", "Battery round-trip efficiency (energy out / energy in)",
+        "Author's assumption; UNVERIFIED",
+        positive=True, max_value=1.0, group="Power system")
+    battery_specific_energy_wh_kg: float = _param(
+        150.0, "Wh/kg", "Battery energy per kilogram, pack level",
+        "Author's assumption; UNVERIFIED. SpaceX has not disclosed battery "
+        "capacity [R17]",
+        positive=True, group="Power system")
+    eclipse_load_fraction: float = _param(
+        1.0, "-", "Fraction of the average compute power kept running while "
+        "in Earth's shadow (1 = no throttling)",
+        "Author's assumption; throttling is a design option SpaceX has not "
+        "described",
+        positive=True, max_value=1.0, group="Power system")
+    peak_duration_min: float = _param(
+        30.0, "min", "How long the satellite must sustain peak compute power "
+        "in one stretch",
+        "Author's assumption. SpaceX has not disclosed how long peak power "
+        "can be sustained [R17]",
+        positive=True, group="Power system")
 
     # --- Numerical settings (not physical assumptions) --------------------
     steps: int = _param(
         720, "-", "Time steps per orbit", "Numerical setting",
-        min_value=36)
+        min_value=36, group="Numerical settings")
     n_orbits: int = _param(
         5, "-", "Orbits simulated before the final orbit is reported "
-        "(lets the temperature settle)", "Numerical setting", min_value=1)
+        "(lets the temperature settle)", "Numerical setting",
+        min_value=1, group="Numerical settings")
 
     # ----------------------------------------------------------------------
     def __post_init__(self):
@@ -178,7 +263,7 @@ class ThermalAssumptions:
         return self.t_junction_limit_c - self.dt_junction_to_rad_k
 
     # --- Making modified copies ------------------------------------------
-    def with_overrides(self, **changes) -> "ThermalAssumptions":
+    def with_overrides(self, **changes) -> "Assumptions":
         """Return a COPY with some values changed (this object is unchanged).
 
         Example: base.with_overrides(power_w=200e3, emissivity=0.85)
@@ -206,7 +291,7 @@ class ThermalAssumptions:
         return {f.name: getattr(self, f.name) for f in fields(self)}
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ThermalAssumptions":
+    def from_dict(cls, data: Dict[str, Any]) -> "Assumptions":
         """Build from a dictionary. Missing names use defaults, so a config
         file only needs to list the values you want to change. Keys starting
         with an underscore (like "_comment") are ignored."""
@@ -214,7 +299,7 @@ class ThermalAssumptions:
         return cls().with_overrides(**data)
 
     @classmethod
-    def from_json(cls, path: Union[str, Path]) -> "ThermalAssumptions":
+    def from_json(cls, path: Union[str, Path]) -> "Assumptions":
         with open(path, "r", encoding="utf-8") as fh:
             return cls.from_dict(json.load(fh))
 
@@ -224,19 +309,26 @@ class ThermalAssumptions:
             fh.write("\n")
 
 
+# Older name, kept so existing code and notes that say "ThermalAssumptions"
+# keep working. New code should use Assumptions.
+ThermalAssumptions = Assumptions
+
+
 # ---------------------------------------------------------------------------
 # References cited in the source column. Edit here; docs are regenerated.
 # ---------------------------------------------------------------------------
 REFERENCES = {
-    "R1": ("SpaceX, StarMind AI1 page (primary source): compute payload 150 kW "
-           "peak / 120 kW average, 70 kW per ton, sun-synchronous orbit, 20 m "
-           "height, 70 m wingspan.",
+    "R1": ("SpaceX, StarMind AI1 page (primary source). The copy I could "
+           "retrieve shows the SUPERSEDED June 2026 design: 150 kW peak / "
+           "120 kW average, 70 kW per ton, 70 m wingspan, 20 m height. "
+           "SpaceX has since revised the page (see R15, R16).",
            "https://new.spacex.com/spacexai/starmind"),
-    "R2": ("Notebookcheck, 11 Jul 2026 (secondary, cites SpaceX): 110 m² "
-           "liquid radiators, operating altitude around 600 km.",
+    "R2": ("Notebookcheck, 11 Jul 2026 (secondary, cites SpaceX): June "
+           "design had 110 m² liquid radiators; satellites expected to "
+           "operate around 600 km.",
            "https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html"),
-    "R3": ("Aviation Week (secondary): Musk's AI1 presentation. 110 m² "
-           "radiators emit from both sides, held edge-on to the Sun; quoted "
+    "R3": ("Aviation Week (secondary): Musk's June 2026 AI1 presentation. "
+           "Radiators emit from both sides, held edge-on to the Sun; quoted "
            "1,400 W/m² emission and 250 W/m² solar array.",
            "https://aviationweek.com/space/satellites/orbiting-ai-data-centers-push-spacecraft-designs-new-extremes"),
     "R4": ("IBTimes (secondary): FCC decision of 25 Nov 2026 authorizing up to "
@@ -275,6 +367,43 @@ REFERENCES = {
     "R14": ("TechSpot (speculation): the AI1 coolant is unlikely to be "
             "water; ammonia is more plausible.",
             "https://www.techspot.com/news/112710-elon-musk-reveals-spacex-230-foot-wide-orbital.html"),
+    "R15": ("Wikipedia, Starmind (satellite) (secondary; cites SpaceX's page "
+            "as retrieved 30 Oct 2026): AI1 has a 75 m wingspan, 30 m "
+            "height, 210 kW solar array, 160 m² deployable liquid radiator, "
+            "and compute rated up to 250 kW peak and 175 kW average; the "
+            "design assumes 250 W/m² array output. Describes the 150/120 kW "
+            "figures as an earlier draft.",
+            "https://en.wikipedia.org/wiki/Starmind_(satellite)"),
+    "R16": ("NextBigFuture, Nov 2026 (secondary): lists SpaceX's current "
+            "published figures (250 kW peak, 175 kW average, 75 kW per ton, "
+            "210 kW array at 250 W/m²) and notes that the specifications "
+            "changed from 120/150 kW at 70 kW per ton.",
+            "https://www.nextbigfuture.com/2026/11/where-jpls-turyshev-gets-orbital-ai-data-center-mass-and-costs-wrong.html"),
+    "R17": ("Converge Digest, Dec 2026 (secondary; snippet only, site "
+            "blocked automated access): the published peak draw is 40 kW "
+            "above the stated array rating; battery capacity and how long "
+            "peak can be sustained are undisclosed.",
+            "https://convergedigest.com/fcc-spacex-starmind-orbital-ai-satellites/"),
+    "R18": ("Medium, A. Kumar (secondary, analysis): 160 m² for 250 kW is "
+            "about 1,562 W/m²; array of 210 kW at 250 W/m² is 840 m².",
+            "https://medium.com/@asish_kumar/nvidia-and-spacex-want-72-gpus-in-orbit-by-2027-each-satellite-will-be-wider-than-a-747-1f326f59ec64"),
+    "R19": ("arXiv 2610.32260, Heterogeneous Space Data Centers: in a "
+            "dawn-dusk sun-synchronous orbit the beta angle stays near 80°, "
+            "above the 65.2° needed to avoid Earth's shadow; LEO eclipses "
+            "last up to 35 min per 98-min orbit at 650 km.",
+            "https://arxiv.org/pdf/2610.32260"),
+    "R20": ("arXiv 1701.05354, ADONIS mission proposal: triple-junction "
+            "cells with 2.75% yearly degradation.",
+            "https://arxiv.org/pdf/1701.05354"),
+    "R21": ("Borthomieu, as summarized in an open-access battery study: LEO "
+            "satellite batteries see about 5,500 cycles per year with a "
+            "cycle depth of 10 to 40% of charge.",
+            "https://core.ac.uk/download/344944012.pdf"),
+    "R22": ("Deep|Space Compute (analyst Substack, secondary): working "
+            "backward from the published 160 m² radiator, infers a radiator "
+            "surface of about 65 to 75 °C and chip junction temperatures of "
+            "80 to 90 °C. SpaceX has not disclosed operating temperature.",
+            "https://fundaai.substack.com/p/deepspace-compute-spcx-could-reach"),
 }
 
 
@@ -302,16 +431,33 @@ def assumptions_markdown() -> str:
         "definitions in that file, then run "
         "`python -m starmind.assumptions --write-docs`.",
         "",
-        "Source labels: **Author's assumption** means the value is the project author's choice, with any relevant published figure noted beside it. **UNVERIFIED** means a citation is still needed. Bracketed codes like [R1] refer to the reference list at the bottom.",
+        "Source labels: **Author's assumption** means the value is the project "
+        "author's choice, with any relevant published figure noted beside it. "
+        "**UNVERIFIED** means a citation is still needed. Bracketed codes like "
+        "[R1] refer to the reference list at the bottom.",
         "",
-        "| Name | Default | Units | Allowed range | Description | Source |",
-        "|------|---------|-------|---------------|-------------|--------|",
+        "> **About the SpaceX figures.** SpaceX revised the AI1 design between "
+        "June and October 2026. The defaults follow the **current** published "
+        "figures (250 kW peak / 175 kW average, 160 m² radiator, 210 kW "
+        "array). The June 2026 figures are available as "
+        "`config/june_2026_design.json`.",
     ]
-    for f in fields(ThermalAssumptions):
-        meta = f.metadata
-        lines.append(
-            f"| `{f.name}` | {f.default:g} | {meta['units']} | "
-            f"{_range_text(meta)} | {meta['description']} | {meta['source']} |")
+    for group in GROUP_ORDER:
+        rows = [f for f in fields(Assumptions) if f.metadata["group"] == group]
+        if not rows:
+            continue
+        lines += [
+            "",
+            f"## {group}",
+            "",
+            "| Name | Default | Units | Allowed range | Description | Source |",
+            "|------|---------|-------|---------------|-------------|--------|",
+        ]
+        for f in rows:
+            meta = f.metadata
+            lines.append(
+                f"| `{f.name}` | {f.default:g} | {meta['units']} | "
+                f"{_range_text(meta)} | {meta['description']} | {meta['source']} |")
     lines += [
         "",
         "## How to change an assumption",
@@ -323,7 +469,8 @@ def assumptions_markdown() -> str:
         "- **From the command line:** "
         "`python -m starmind.thermal --set power_w=200000 --set emissivity=0.85`",
         "- **Ready-made scenarios:** "
-        "`config/average_load_120kw.json` (SpaceX average load) and "
+        "`config/average_load_175kw.json` (SpaceX average load), "
+        "`config/june_2026_design.json` (the superseded June 2026 design) and "
         "`config/original_draft.json` (the first-draft values: 175 kW, "
         "700 km, 150 m²)",
         "",
@@ -343,7 +490,7 @@ def write_docs(root: Union[str, Path] = ".") -> None:
     (root / "config").mkdir(exist_ok=True)
     (root / "docs" / "assumptions.md").write_text(
         assumptions_markdown(), encoding="utf-8")
-    ThermalAssumptions().to_json(root / "config" / "default_assumptions.json")
+    Assumptions().to_json(root / "config" / "default_assumptions.json")
     print("Wrote docs/assumptions.md and config/default_assumptions.json")
 
 

@@ -28,7 +28,7 @@ import argparse
 import math
 from pathlib import Path
 
-from starmind.assumptions import ThermalAssumptions
+from starmind.assumptions import Assumptions
 from starmind.thermal import run_orbital_thermal_sim
 
 # Beta angles checked when looking for the worst case. A sun-synchronous orbit
@@ -125,6 +125,53 @@ def max_heat_load_w(a, track_sun_yaw=True, betas=DEFAULT_BETAS,
     return lo
 
 
+def peak_duration_limit_min(a, track_sun_yaw=True, betas=DEFAULT_BETAS,
+                            peak_w=None, start_w=None, max_minutes=600.0):
+    """How many minutes the satellite can run at peak load before the GPUs
+    reach their junction limit, starting from steady operation at the average
+    load. Returns math.inf if the peak load can be sustained indefinitely.
+
+    Uses the radiator's thermal mass (assumptions: masses and specific heats),
+    so this is a first-pass estimate: the peak arrives on top of an
+    already-warm radiator, and the radiator heats up at a rate set by the
+    surplus heat divided by its heat capacity.
+
+    peak_w   : heat load during the peak (default: a.power_w)
+    start_w  : heat load before the peak (default: a.avg_load_w)
+    """
+    from starmind.thermal import SIGMA, SPACE_TEMP_K
+
+    peak_w = a.power_w if peak_w is None else peak_w
+    start_w = a.avg_load_w if start_w is None else start_w
+    limit_k = a.radiator_design_temp_c + 273.15            # radiator temp at the limit
+    c_th = (a.rad_mass_kg * a.rad_cp_j_kg_k + a.coolant_mass_kg * a.coolant_cp_j_kg_k
+            + a.server_mass_kg * a.server_cp_j_kg_k)
+
+    # Worst-case beta: the one with the least heat-rejection ability
+    worst = max(betas, key=lambda b: run_orbital_thermal_sim(
+        b, a.with_overrides(power_w=start_w), track_sun_yaw=track_sun_yaw).t_trace_c.max())
+    pre = run_orbital_thermal_sim(worst, a.with_overrides(power_w=start_w),
+                                  track_sun_yaw=track_sun_yaw)
+    q_abs = pre.q_abs_mean_w_m2
+    t_k = pre.t_trace_c.max() + 273.15                    # start from the warm end
+
+    def rejected_w(temp_k):
+        return (2.0 * a.emissivity * SIGMA * (temp_k**4 - SPACE_TEMP_K**4) - q_abs) * a.rad_area_m2
+
+    if t_k >= limit_k:
+        return 0.0
+    dt_s = 5.0
+    elapsed = 0.0
+    while elapsed < max_minutes * 60.0:
+        t_k += (peak_w - rejected_w(t_k)) / c_th * dt_s
+        elapsed += dt_s
+        if t_k >= limit_k:
+            return elapsed / 60.0
+        if peak_w <= rejected_w(t_k):                      # settled below the limit
+            return math.inf
+    return math.inf
+
+
 def what_must_change(a, track_sun_yaw=True, betas=DEFAULT_BETAS):
     """For a case that runs too hot, the single change that would fix it,
     taken one at a time, all else unchanged."""
@@ -147,12 +194,14 @@ def standard_scenarios(base=None):
 
     Returns a list of (label, assumptions, track_sun_yaw).
     """
-    base = base or ThermalAssumptions()
+    base = base or Assumptions()
+    peak = f"Peak {base.power_w / 1e3:.0f} kW"
+    avg = f"Average {base.avg_load_w / 1e3:.0f} kW"
     return [
-        ("Peak 150 kW, sun-tracking", base, True),
-        ("Average 120 kW, sun-tracking", base.with_overrides(power_w=120e3), True),
-        ("Peak 150 kW, fixed blade", base, False),
-        ("Peak 150 kW, fixed blade, end-of-life coating (α=0.30)",
+        (f"{peak}, sun-tracking", base, True),
+        (f"{avg}, sun-tracking", base.with_overrides(power_w=base.avg_load_w), True),
+        (f"{peak}, fixed blade", base, False),
+        (f"{peak}, fixed blade, end-of-life coating (α=0.30)",
          base.with_overrides(solar_absorptivity=0.30), False),
     ]
 
@@ -177,7 +226,7 @@ def junction_limit_table(a=None, limits=(85.0, 90.0, 95.0, 100.0, 105.0)):
     The 95 °C limit is unverified, so this shows how much the conclusion
     depends on it.
     """
-    a = a or ThermalAssumptions()
+    a = a or Assumptions()
     t_rad = worst_case_radiator_temp_c(a, True)
     return [(lim, lim - (t_rad + a.dt_junction_to_rad_k)) for lim in limits]
 
@@ -190,7 +239,7 @@ def _fmt(value, spec, impossible="impossible"):
 
 
 def print_report(base=None):
-    base = base or ThermalAssumptions()
+    base = base or Assumptions()
     print(f"Baseline: {base.power_w/1e3:.0f} kW, {base.rad_area_m2:.0f} m² (one face), "
           f"emissivity {base.emissivity:.2f}, junction limit {base.t_junction_limit_c:.0f} °C, "
           f"drop {base.dt_junction_to_rad_k:.0f} K, {base.altitude_km:.0f} km")
@@ -225,6 +274,10 @@ def print_report(base=None):
               f"(model assumes {base.emissivity:.2f})")
     print(f"  - heat load of {_fmt(w['max_load_w'] / 1e3, '.0f')} kW or less "
           f"(model assumes {base.power_w / 1e3:.0f} kW)\n")
+    limit_min = peak_duration_limit_min(base, True)
+    shown = "indefinitely" if math.isinf(limit_min) else f"about {limit_min:.0f} minutes"
+    print(f"Peak duration: starting from average load, the GPUs can run at "
+          f"{base.power_w / 1e3:.0f} kW {shown} before reaching the junction limit.\n")
     print("Baseline peak case, margin under different junction limits:")
     for lim, margin in junction_limit_table(base):
         print(f"  limit {lim:5.0f} °C -> margin {margin:+6.1f} K")
@@ -240,18 +293,20 @@ def make_figures(outdir="figures", base=None):
     import matplotlib.pyplot as plt
     import numpy as np
 
-    base = base or ThermalAssumptions()
+    base = base or Assumptions()
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     peak = base
-    avg = base.with_overrides(power_w=120e3)
+    avg = base.with_overrides(power_w=base.avg_load_w)
+    peak_label = f"Peak load, {base.power_w / 1e3:.0f} kW"
+    avg_label = f"Average load, {base.avg_load_w / 1e3:.0f} kW"
     paths = []
 
     # Figure 1: how large a temperature drop can the design tolerate?
     eps_values = np.linspace(0.70, 1.00, 13)
     fig, ax = plt.subplots(figsize=(8, 5))
-    for label, a, color in [("Peak load, 150 kW", peak, "#c0392b"),
-                            ("Average load, 120 kW", avg, "#16a085")]:
+    for label, a, color in [(peak_label, peak, "#c0392b"),
+                            (avg_label, avg, "#16a085")]:
         y = [max_tolerable_dt_k(a.with_overrides(emissivity=e)) for e in eps_values]
         ax.plot(eps_values, y, marker="o", markersize=4, linewidth=2.2, color=color,
                 label=f"{label}, {a.rad_area_m2:.0f} m²")
@@ -275,13 +330,13 @@ def make_figures(outdir="figures", base=None):
     # Figure 2: radiator temperature versus radiator area
     areas = np.arange(60.0, 261.0, 10.0)
     fig, ax = plt.subplots(figsize=(8, 5))
-    for label, a, color in [("Peak load, 150 kW", peak, "#c0392b"),
-                            ("Average load, 120 kW", avg, "#16a085")]:
+    for label, a, color in [(peak_label, peak, "#c0392b"),
+                            (avg_label, avg, "#16a085")]:
         y = [worst_case_radiator_temp_c(a.with_overrides(rad_area_m2=x)) for x in areas]
         ax.plot(areas, y, marker="o", markersize=4, linewidth=2.2, color=color, label=label)
     ax.axvline(base.rad_area_m2, color="#2c3e50", linestyle=":", linewidth=1.5)
     ax.text(base.rad_area_m2 + 2, ax.get_ylim()[1] - 3,
-            f"SpaceX published\n{base.rad_area_m2:.0f} m²", fontsize=8.5, va="top")
+            f"Published\n{base.rad_area_m2:.0f} m²", fontsize=8.5, va="top")
     design_t = base.radiator_design_temp_c
     ax.axhline(design_t, color="#7f8c8d", linestyle="--", linewidth=1.3,
                label=f"Radiator temp that meets the limit with the placeholder drop "
@@ -294,10 +349,10 @@ def make_figures(outdir="figures", base=None):
                  "(sun-tracking radiator, emissivity "
                  f"{base.emissivity:.2f}, worst-case beta)", fontsize=11, fontweight="bold")
     ax.grid(True, linestyle="--", alpha=0.4)
-    ax.legend(loc="upper right", fontsize=8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=8.5)
     fig.tight_layout()
     path = outdir / "radiator_temp_vs_area.png"
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     paths.append(path)
     return paths
@@ -312,7 +367,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     try:
-        base = ThermalAssumptions.from_json(args.config) if args.config else ThermalAssumptions()
+        base = Assumptions.from_json(args.config) if args.config else Assumptions()
     except (KeyError, ValueError, FileNotFoundError) as err:
         raise SystemExit(f"Problem with assumptions: {err}")
 

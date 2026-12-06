@@ -32,7 +32,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from starmind.assumptions import ThermalAssumptions
+from starmind.assumptions import Assumptions
 
 # ---------------------------------------------------------------------------
 # Physical constants (these are facts of nature, not assumptions)
@@ -101,7 +101,7 @@ class ThermalResult:
     """
     beta_angle_deg: float
     track_sun_yaw: bool
-    assumptions: ThermalAssumptions
+    assumptions: Assumptions
     period_min: float
     eclipse_min: float
     peak_sun_w_m2: float
@@ -125,13 +125,13 @@ def run_orbital_thermal_sim(beta_angle_deg, assumptions=None,
     """Simulate one orbit's heat balance and a multi-orbit temperature trace.
 
     beta_angle_deg : sun-to-orbit-plane angle (-90 to +90 degrees)
-    assumptions    : a ThermalAssumptions object (default values if omitted)
+    assumptions    : a Assumptions object (default values if omitted)
     track_sun_yaw  : True = radiator rotates to stay edge-on to the Sun
     **overrides    : quick one-off changes, e.g. power_w=200e3
 
     Returns a ThermalResult. Prints and plots nothing.
     """
-    a = assumptions if assumptions is not None else ThermalAssumptions()
+    a = assumptions if assumptions is not None else Assumptions()
     if overrides:
         a = a.with_overrides(**overrides)
 
@@ -307,7 +307,7 @@ def build_assumptions(config_path=None, set_items=None):
 
     Later layers win: defaults < config file < --set on the command line.
     """
-    a = ThermalAssumptions.from_json(config_path) if config_path else ThermalAssumptions()
+    a = Assumptions.from_json(config_path) if config_path else Assumptions()
     changes = {}
     for item in (set_items or []):
         if "=" not in item:
