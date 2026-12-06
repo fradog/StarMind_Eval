@@ -15,7 +15,7 @@ An independent, open evaluation of the technical challenges of the **StarMind** 
 This project looks at three groups of questions.
 
 ### 1. Technical feasibility
-- Can the spacecraft reject its waste heat (about 150 kW peak, per SpaceX) with a radiator of reasonable size and mass?
+- Can the spacecraft reject its waste heat (up to 250 kW peak, per SpaceX's current published design) with a radiator of reasonable size and mass?
 - How does radiator temperature change over an orbit, across seasons (solar beta angle), and between eclipse and sunlight?
 - What solar array area, battery capacity and mass does that power level require?
 
@@ -37,9 +37,12 @@ This project looks at three groups of questions.
 | `src/starmind/thermal.py` | Orbital thermal simulation of the radiator (steady-state sizing and a transient temperature trace). Physics and plotting only. |
 | `src/starmind/assumptions.py` | Every adjustable input in one place, with units, valid ranges and source notes. |
 | `config/default_assumptions.json` | The default values as a file you can copy and edit to run your own cases. |
-| `config/average_load_120kw.json` | Scenario using SpaceX's 120 kW average load instead of the 150 kW peak. |
+| `config/average_load_175kw.json` | Scenario using SpaceX's 175 kW average load instead of the 250 kW peak. |
+| `config/june_2026_design.json` | The superseded June 2026 AI1 design (150/120 kW, 110 m²), for comparison. |
 | `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
+| `src/starmind/power.py` | Power-system analysis: solar array, eclipse season and battery sizing. |
+| `docs/analysis_power.md` | Written findings and figures from the power analysis. |
 | `src/starmind/sensitivity.py` | Junction-temperature sensitivity analysis: what must be true for the radiator to work. |
 | `docs/analysis_junction_temperature.md` | Written findings and figures from that analysis. |
 | `figures/` | Figures produced by the analysis. |
@@ -78,9 +81,11 @@ python -m starmind.thermal --beta 30
 # Override individual assumptions (repeat --set as needed)
 python -m starmind.thermal --beta 30 --set power_w=200000 --set rad_area_m2=170
 
-# Defaults follow SpaceX's published AI1 figures (150 kW peak, 600 km, 110 m²).
-# Try the 120 kW average-load case:
-python -m starmind.thermal --beta 30 --config config/average_load_120kw.json
+# Defaults follow SpaceX's current published AI1 figures (250 kW peak, 175 kW
+# average, 160 m² radiator, 210 kW array, 600 km).
+# Try the 175 kW average-load case, or the superseded June 2026 design:
+python -m starmind.thermal --beta 30 --config config/average_load_175kw.json
+python -m starmind.thermal --beta 30 --config config/june_2026_design.json
 
 # Use a file of your own: copy config/default_assumptions.json,
 # keep only the lines you want to change, and point to it
@@ -91,6 +96,9 @@ python -m starmind.thermal --beta 30 --no-plot
 
 # Junction-temperature sensitivity analysis (add --plot to save figures)
 python -m starmind.sensitivity
+
+# Power-system analysis: array, eclipse season, battery
+python -m starmind.power --plot
 ```
 
 You can also change assumptions from Python code:
@@ -111,6 +119,10 @@ python -m pytest
 
 All tests should pass. If you change an assumption's source note in `assumptions.py`, regenerate the docs with `python -m starmind.assumptions --write-docs`, or the "docs are up to date" test will fail.
 
+## A note on the SpaceX figures
+
+SpaceX revised the AI1 design between June and October 2026, and press coverage mixes the two versions. This project follows the **current** figures: 250 kW peak / 175 kW average compute, a 160 m² radiator, a 210 kW array at 250 W/m², 75 kW per ton. They come from secondary summaries of SpaceX's page, because I could only retrieve an older copy of the page itself. The superseded June figures are in `config/june_2026_design.json`.
+
 ## Roadmap
 
 - [x] Fix eclipse-duration calculation for non-zero beta angles
@@ -122,7 +134,8 @@ All tests should pass. If you change an assumption's source note in `assumptions
 - [x] Junction-temperature sensitivity analysis (see `docs/analysis_junction_temperature.md`)
 - [ ] Resolve items marked UNVERIFIED
 - [ ] Add end-of-life coating degradation and radiator fin efficiency
-- [ ] Solar array and battery sizing (`power.py`)
+- [x] Solar array and battery sizing (see `docs/analysis_power.md`)
+- [ ] Find the primary source for the current AI1 figures (SpaceX page, FCC docket)
 - [ ] Debris, collision and decay analysis (`debris.py`)
 - [ ] Astronomy impact: brightness and glint (`astronomy.py`)
 - [ ] Terrestrial impact analysis and ground data center comparison
