@@ -7,7 +7,7 @@ name = "starmind-eval"
 version = "0.1.0"
 description = "Independent evaluation of the StarMind orbital satellite concept"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
     "matplotlib>=3.7",

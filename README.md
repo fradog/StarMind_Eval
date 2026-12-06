@@ -58,7 +58,7 @@ All assumptions are adjustable inputs. The full list, with units, allowed ranges
 
 ## How to run it
 
-You need Python 3.9 or newer.
+You need Python 3.10 or newer.
 
 ```bash
 # 1. Download the project
