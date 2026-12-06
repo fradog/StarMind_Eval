@@ -27,7 +27,7 @@ from typing import Any, Dict, Union
 
 # Order in which groups appear in the generated documentation
 GROUP_ORDER = ["Mission", "Radiator and thermal", "Environment",
-               "Power system", "Numerical settings"]
+               "Power system", "Debris and collisions", "Numerical settings"]
 
 
 def _param(default, units, description, source="Not yet sourced",
@@ -226,6 +226,85 @@ class Assumptions:
         "can be sustained [R17]",
         positive=True, group="Power system")
 
+    # --- Debris and collisions --------------------------------------------
+    constellation_size: float = _param(
+        1e6, "satellites", "Total satellites in the full constellation",
+        "FCC-authorized maximum, 1,000,000 satellites in six shells, with "
+        "the full count due by November 2040 [R26][R27]. Split equally "
+        "across the six shells here (the split is not published)",
+        positive=True, group="Debris and collisions")
+    shell_thickness_km: float = _param(
+        50.0, "km", "Thickness of each orbital shell",
+        "FCC order: shells each spanning 50 km [R26]. The nominal altitude "
+        "ranges listed in the order header are narrower (18 to 37 km) [R27]; "
+        "narrower shells mean higher density and more risk",
+        positive=True, group="Debris and collisions")
+    satellite_mass_kg: float = _param(
+        2333.0, "kg", "Mass of one satellite",
+        "Derived: 175 kW average / 75 kW per ton = 2,333 kg [R16]; 3,333 kg "
+        "if the 75 kW/ton refers to peak power; a docket filing reportedly "
+        "cites an envelope up to 4,000 kg [R17]",
+        positive=True, group="Debris and collisions")
+    drag_coefficient: float = _param(
+        2.2, "-", "Atmospheric drag coefficient",
+        "Standard value for compact satellites and flat plates in free "
+        "molecular flow; the default in common debris-assessment tools. "
+        "Not re-verified in this project",
+        positive=True, group="Debris and collisions")
+    min_drag_area_m2: float = _param(
+        30.0, "m²", "Cross-section of a dead satellite that stays sun-pointing "
+        "(arrays and radiator edge-on to its direction of travel)",
+        "Author's placeholder; UNVERIFIED. Bus and edge-on arrays only; no "
+        "published dimensions",
+        positive=True, group="Debris and collisions")
+    failure_rate_per_year: float = _param(
+        8e-4, "per sat-year", "Fraction of active satellites per year that "
+        "lose the ability to maneuver (cannot dispose of themselves)",
+        "Derived from Starlink: 4 disposal failures in the 6-month report "
+        "period [R23] on a fleet of roughly 10,000 [R24] is about 8e-4 per "
+        "satellite-year. Rough (factor of 2). Starmind's own rate is unknown "
+        "and its harsher environment may raise it",
+        min_value=0.0, max_value=1.0, group="Debris and collisions")
+    relative_velocity_km_s: float = _param(
+        10.0, "km/s", "Typical relative speed between objects in LEO",
+        "Representative speed used with the NASA Standard Breakup Model "
+        "[R28]",
+        positive=True, group="Debris and collisions")
+    background_density_10cm_per_km3: float = _param(
+        5.4e-8, "per km³", "Average spatial density of objects larger than "
+        "10 cm in LEO",
+        "Derived: 68,450 objects [R25] spread over the volume of LEO between "
+        "200 and 2,000 km (1.27e12 km³). ESA shows the real density varies "
+        "by about an order of magnitude with altitude, peaking near 800 km "
+        "[R25]",
+        positive=True, group="Debris and collisions")
+    background_density_1cm_per_km3: float = _param(
+        1.2e-6, "per km³", "Average spatial density of objects larger than "
+        "1 cm in LEO",
+        "Derived: 1.5 million objects from 1 to 10 cm plus the larger ones "
+        "[R25] over the same volume. Same altitude caveat as above",
+        positive=True, group="Debris and collisions")
+    avoidance_success: float = _param(
+        0.9999, "-", "Fraction of conjunctions with trackable objects that "
+        "an active satellite successfully avoids",
+        "Proxy from Starlink: 22 events in six months where the targeted "
+        "risk reduction was not achieved, against 207,152 maneuvers [R23]",
+        positive=True, max_value=1.0, group="Debris and collisions")
+    lethal_fraction_small_hits: float = _param(
+        0.16, "-", "Fraction of hits by 1 to 10 cm objects that disable the "
+        "satellite",
+        "Author's placeholder; UNVERIFIED. Set equal to the radiator's "
+        "share of the satellite cross-section (a coolant puncture disables "
+        "it); array hits assumed survivable",
+        min_value=0.0, max_value=1.0, group="Debris and collisions")
+    license_years: float = _param(
+        15.0, "years", "Operating period over which derelict satellites "
+        "accumulate",
+        "FCC license term, 15 years from the first certified satellite "
+        "[R26]. Assumes the full constellation flies the whole period "
+        "(an upper bound: deployment runs to 2040)",
+        positive=True, group="Debris and collisions")
+
     # --- Numerical settings (not physical assumptions) --------------------
     steps: int = _param(
         720, "-", "Time steps per orbit", "Numerical setting",
@@ -404,6 +483,46 @@ REFERENCES = {
             "surface of about 65 to 75 °C and chip junction temperatures of "
             "80 to 90 °C. SpaceX has not disclosed operating temperature.",
             "https://fundaai.substack.com/p/deepspace-compute-spcx-could-reach"),
+    "R23": ("SpaceX, Gen 1 and Gen 2 Starlink semi-annual status report to the "
+            "FCC, 1 July 2026 (primary source), covering 1 Dec 2025 to 31 May "
+            "2026: maneuver threshold 3e-7 collision probability; 65,137 Gen 1 "
+            "and 142,015 Gen 2 maneuvers (36 and 46 per satellite per year); 22 "
+            "avoidance outage events; 4 disposal failures; Gen 2 failed-satellite "
+            "example with area-to-mass 0.075 decaying in 0.81 years from 462 km.",
+            "https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/bff0244acfb947505791bf252f851ce6"),
+    "R24": ("Cité de l'espace, 16 Jul 2026 (secondary): Starlink performed "
+            "over 355,000 avoidance maneuvers from June 2025 to May 2026; "
+            "fleet grew to over 10,000 satellites by June 2026.",
+            "https://en.cite-espace.com/space-news/starlink-more-than-355000-collision-avoidance-maneuvers-in-one-year/"),
+    "R25": ("ESA, Annual Space Environment Report, issue 10.1, 8 Sep 2026 "
+            "(primary): 68,450 objects over 10 cm, 1.5 million from 1 to 10 cm, "
+            "230 million from 1 mm to 1 cm; 25,060 catalogued objects and "
+            "about 8,750 tonnes in LEO; collisions among existing debris "
+            "projected to add debris even with no further launches; ESA's "
+            "5-year disposal standard with a 1e-3 collision-probability "
+            "limit.",
+            "https://www.sdo.esoc.esa.int/environment_report/Space_Environment_Report_latest.pdf"),
+    "R26": ("Spaceflight Now, 26 Nov 2026 (secondary, quotes FCC Order DA "
+            "26-1273, 25 Nov 2026): up to 1 million satellites in shells each "
+            "spanning 50 km from 500 to 1,002 km; debris plan accepted only "
+            "below 600 km; five-year reentry rule waiver deferred; 15-year "
+            "license; deployment milestones to 2040.",
+            "https://spaceflightnow.com/2026/11/26/fcc-green-lights-spacexs-plan-to-launch-1-million-starmind-data-center-satellites/"),
+    "R27": ("NEOTEO and PPC Land (secondary, reporting the FCC order header): "
+            "six nominal shells: 550-568 km (26-32°), 565-585 km (97.7°), "
+            "686-718 km (30°), 707-744 km (97.2°), 946-978 km (30°) and "
+            "967-1,002 km (99.4°).",
+            "https://www.neoteo.com/en/what-the-fcc-authorized-for-spacexs-orbital-data-center-system"),
+    "R28": ("NASA Standard Breakup Model (Johnson et al. 2001, Advances in "
+            "Space Research 28), as implemented in arXiv 2111.12196: fragments "
+            "larger than Lc number 0.1 M^0.75 Lc^-1.71; a collision is "
+            "catastrophic above 40 J/g; M is the total mass if catastrophic. "
+            "Representative impact speed 10 km/s.",
+            "https://arxiv.org/pdf/2111.12196"),
+    "R29": ("pymsis: Python interface to the NRLMSIS 2.x empirical "
+            "atmosphere model, used to generate the density table in "
+            "src/starmind/data (see scripts/make_density_table.py).",
+            "https://pypi.org/project/pymsis/"),
 }
 
 
