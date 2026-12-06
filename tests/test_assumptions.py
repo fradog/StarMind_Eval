@@ -97,6 +97,17 @@ def test_unknown_name_is_rejected_and_valid_names_are_listed():
     ("array_degradation_per_year", 0.5),
     ("design_life_years", 0),
     ("ltan_hours", 25),
+    ("constellation_size", 0),
+    ("shell_thickness_km", 0),
+    ("satellite_mass_kg", 0),
+    ("drag_coefficient", 0),
+    ("failure_rate_per_year", -0.1),
+    ("failure_rate_per_year", 1.5),
+    ("avoidance_success", 0),
+    ("avoidance_success", 1.2),
+    ("lethal_fraction_small_hits", 1.5),
+    ("relative_velocity_km_s", 0),
+    ("license_years", 0),
     ("n_orbits", 0),
 ])
 def test_out_of_range_values_are_rejected(name, bad_value):
