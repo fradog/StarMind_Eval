@@ -4,25 +4,62 @@
 
 Source labels: **Author's assumption** means the value is the project author's choice, with any relevant published figure noted beside it. **UNVERIFIED** means a citation is still needed. Bracketed codes like [R1] refer to the reference list at the bottom.
 
+> **About the SpaceX figures.** SpaceX revised the AI1 design between June and October 2026. The defaults follow the **current** published figures (250 kW peak / 175 kW average, 160 m² radiator, 210 kW array). The June 2026 figures are available as `config/june_2026_design.json`.
+
+## Mission
+
 | Name | Default | Units | Allowed range | Description | Source |
 |------|---------|-------|---------------|-------------|--------|
-| `power_w` | 150000 | W | > 0 | Waste heat the radiator must reject (peak design case) | SpaceX published peak compute payload, 150 kW [R1]. Assumes all electrical power becomes heat; the 120 kW average is in config/average_load_120kw.json |
+| `power_w` | 250000 | W | > 0 | Peak compute power; also the peak heat the radiator must reject | SpaceX published peak compute payload, up to 250 kW [R15][R16]. All electrical power is assumed to become heat. Superseded June 2026 design: 150 kW [R1] |
+| `avg_load_w` | 175000 | W | > 0 | Average compute power | SpaceX published average compute payload, 175 kW [R15][R16]. Superseded June 2026 design: 120 kW [R1] |
 | `altitude_km` | 600 | km | > 0 | Circular orbit altitude | Reported operating altitude, about 600 km [R2] (secondary source); FCC-authorized shells span 500 to 1,002 km [R4] |
-| `rad_area_m2` | 110 | m² | > 0 | Area of ONE face of the radiator (both faces radiate) | SpaceX published figure, 110 m² of deployable radiators that reject heat from both sides [R2][R3] (secondary sources) |
+| `ltan_hours` | 6 | hours | 0 to 24 | Local time of the orbit's ascending node on the sun-synchronous orbit (6 = dawn-dusk) | Author's assumption. SpaceX says sun-synchronous orbit for 'continuous solar power' [R1] but has not published the local time; dawn-dusk keeps the Sun angle high [R19] |
+| `vehicle_kw_per_ton` | 75 | kW/ton | > 0 | Published vehicle efficiency (compute power per tonne of whole satellite) | SpaceX published figure, 75 kW per ton [R16]; the reference power (peak or average) is not stated. Superseded June design: 70 [R1] |
+
+## Radiator and thermal
+
+| Name | Default | Units | Allowed range | Description | Source |
+|------|---------|-------|---------------|-------------|--------|
+| `rad_area_m2` | 160 | m² | > 0 | Area of ONE face of the radiator (both faces radiate) | SpaceX published 160 m² deployable liquid radiator [R15]. At 250 kW that is about 1,560 W/m² [R18]. Superseded June design: 110 m² [R2][R3] |
 | `rad_nadir_angle_deg` | 90 | deg | 0 to 180 | Angle between radiator face normal and straight down (90 = vertical blade, 0 or 180 = horizontal plate) | Design choice. SpaceX describes radiators held edge-on to the Sun [R3] |
-| `t_junction_limit_c` | 95 | °C | -100 to 300 | Maximum allowed GPU junction temperature | Author's assumption; UNVERIFIED. No official limit found for the Rubin GPUs. NVIDIA lists 88 to 90 °C maximum GPU temperature for recent GeForce cards [R13] |
+| `t_junction_limit_c` | 95 | °C | -100 to 300 | Maximum allowed GPU junction temperature | Author's assumption; UNVERIFIED. No official limit found for the Rubin GPUs. NVIDIA lists 88 to 90 °C maximum GPU temperature for recent GeForce cards [R13]; one analyst infers 80 to 90 °C chip junction temperatures for AI1 [R22] |
 | `dt_junction_to_rad_k` | 30 | K | > 0 | Temperature drop from GPU junction to radiator surface (cold plate, coolant loop, pump) | Author's placeholder; needs a loop design. For reference, NVIDIA validates 45 °C coolant inlet in its liquid-cooled racks [R12] |
 | `emissivity` | 0.9 | - | > 0 to 1 | Infrared emissivity of the radiator coating | Typical white-paint radiator coating value; NASA's radiator coating requirement is 0.9 [R8] |
 | `solar_absorptivity` | 0.15 | - | 0 to 1 | Solar absorptivity of the coating (beginning of life; end-of-life will be higher) | Author's beginning-of-life value. NASA radiator coating requirement is 0.2 at start and 0.3 at end of life [R8]; degradation is reviewed in [R9] |
-| `rad_mass_kg` | 975 | kg | > 0 | Radiator structure mass | Author's assumption; no published figure. SpaceX quotes 70 kW per ton of vehicle [R1] |
-| `coolant_mass_kg` | 45 | kg | > 0 | Coolant mass in the loop | Author's assumption; no published figure. SpaceX quotes 70 kW per ton of vehicle [R1] |
-| `server_mass_kg` | 520 | kg | > 0 | Server/GPU hardware mass that shares the thermal swing | Author's assumption; no published figure. SpaceX quotes 70 kW per ton of vehicle [R1] |
+| `rad_mass_kg` | 975 | kg | > 0 | Radiator structure mass | Author's assumption; no published figure. SpaceX quotes 75 kW per ton of vehicle [R16] |
+| `coolant_mass_kg` | 45 | kg | > 0 | Coolant mass in the loop | Author's assumption; no published figure. SpaceX quotes 75 kW per ton of vehicle [R16] |
+| `server_mass_kg` | 520 | kg | > 0 | Server/GPU hardware mass that shares the thermal swing | Author's assumption; no published figure. SpaceX quotes 75 kW per ton of vehicle [R16] |
 | `rad_cp_j_kg_k` | 900 | J/(kg·K) | > 0 | Specific heat of the radiator structure | UNVERIFIED general handbook value for aluminum alloys; citation still needed |
 | `coolant_cp_j_kg_k` | 4700 | J/(kg·K) | > 0 | Specific heat of the coolant | Liquid ammonia is 4.74 kJ/(kg·K) at 20 °C [R10]. SpaceX has not named its coolant; ammonia is used on ISS external loops [R11] and is a plausible guess [R14] |
 | `server_cp_j_kg_k` | 600 | J/(kg·K) | > 0 | Lumped specific heat of the server hardware | Author's lumped estimate; not sourced |
+
+## Environment
+
+| Name | Default | Units | Allowed range | Description | Source |
+|------|---------|-------|---------------|-------------|--------|
 | `solar_flux_w_m2` | 1361 | W/m² | > 0 | Solar constant at Earth's distance | Standard solar constant, 1361 W/m² [R7] |
 | `earth_albedo` | 0.3 | - | 0 to 1 | Average fraction of sunlight Earth reflects | NASA nominal value 0.30, with a 0.25 to 0.35 range [R5][R6] |
 | `earth_ir_w_m2` | 237 | W/m² | > 0 | Average infrared emission of Earth | NASA nominal value, 237 W/m² [R5] |
+
+## Power system
+
+| Name | Default | Units | Allowed range | Description | Source |
+|------|---------|-------|---------------|-------------|--------|
+| `array_rated_w` | 210000 | W | > 0 | Solar array rated output in full sunlight (treated as beginning of life) | SpaceX published 210 kW solar array [R15][R16]. Whether this is start-of-life, end-of-life or an orbit average is not stated |
+| `array_specific_power_w_m2` | 250 | W/m² | > 0 | Array output per square metre of array | SpaceX design assumption, 250 W/m² [R15][R16] |
+| `array_degradation_per_year` | 0.0275 | per year | 0 to 0.2 | Fractional loss of array output per year in orbit | Author's assumption. A triple-junction-cell mission study uses 2.75% per year [R20]; SpaceX's silicon cells may differ |
+| `design_life_years` | 5 | years | > 0 | Satellite design life used to find end-of-life array output | Author's assumption; SpaceX has not published a design life |
+| `array_areal_density_kg_m2` | 1 | kg/m² | > 0 | Mass of solar array per square metre (cells, substrate, deployment structure) | Author's placeholder; UNVERIFIED. No published figure |
+| `battery_dod_max` | 0.3 | - | > 0 to 1 | Maximum battery depth of discharge per orbit | Typical LEO range is 10 to 40% depth of discharge at about 5,500 cycles per year [R21] |
+| `battery_round_trip_eff` | 0.9 | - | > 0 to 1 | Battery round-trip efficiency (energy out / energy in) | Author's assumption; UNVERIFIED |
+| `battery_specific_energy_wh_kg` | 150 | Wh/kg | > 0 | Battery energy per kilogram, pack level | Author's assumption; UNVERIFIED. SpaceX has not disclosed battery capacity [R17] |
+| `eclipse_load_fraction` | 1 | - | > 0 to 1 | Fraction of the average compute power kept running while in Earth's shadow (1 = no throttling) | Author's assumption; throttling is a design option SpaceX has not described |
+| `peak_duration_min` | 30 | min | > 0 | How long the satellite must sustain peak compute power in one stretch | Author's assumption. SpaceX has not disclosed how long peak power can be sustained [R17] |
+
+## Numerical settings
+
+| Name | Default | Units | Allowed range | Description | Source |
+|------|---------|-------|---------------|-------------|--------|
 | `steps` | 720 | - | ≥ 36 | Time steps per orbit | Numerical setting |
 | `n_orbits` | 5 | - | ≥ 1 | Orbits simulated before the final orbit is reported (lets the temperature settle) | Numerical setting |
 
@@ -31,13 +68,13 @@ Source labels: **Author's assumption** means the value is the project author's c
 - **In Python:** `run_orbital_thermal_sim(0, power_w=200e3)`
 - **From a file:** copy `config/default_assumptions.json`, keep only the lines you want to change, then run `python -m starmind.thermal --config my_case.json`
 - **From the command line:** `python -m starmind.thermal --set power_w=200000 --set emissivity=0.85`
-- **Ready-made scenarios:** `config/average_load_120kw.json` (SpaceX average load) and `config/original_draft.json` (the first-draft values: 175 kW, 700 km, 150 m²)
+- **Ready-made scenarios:** `config/average_load_175kw.json` (SpaceX average load), `config/june_2026_design.json` (the superseded June 2026 design) and `config/original_draft.json` (the first-draft values: 175 kW, 700 km, 150 m²)
 
 ## References
 
-- **[R1]** SpaceX, StarMind AI1 page (primary source): compute payload 150 kW peak / 120 kW average, 70 kW per ton, sun-synchronous orbit, 20 m height, 70 m wingspan. <https://new.spacex.com/spacexai/starmind>
-- **[R2]** Notebookcheck, 11 Jul 2026 (secondary, cites SpaceX): 110 m² liquid radiators, operating altitude around 600 km. <https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html>
-- **[R3]** Aviation Week (secondary): Musk's AI1 presentation. 110 m² radiators emit from both sides, held edge-on to the Sun; quoted 1,400 W/m² emission and 250 W/m² solar array. <https://aviationweek.com/space/satellites/orbiting-ai-data-centers-push-spacecraft-designs-new-extremes>
+- **[R1]** SpaceX, StarMind AI1 page (primary source). The copy I could retrieve shows the SUPERSEDED June 2026 design: 150 kW peak / 120 kW average, 70 kW per ton, 70 m wingspan, 20 m height. SpaceX has since revised the page (see R15, R16). <https://new.spacex.com/spacexai/starmind>
+- **[R2]** Notebookcheck, 11 Jul 2026 (secondary, cites SpaceX): June design had 110 m² liquid radiators; satellites expected to operate around 600 km. <https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html>
+- **[R3]** Aviation Week (secondary): Musk's June 2026 AI1 presentation. Radiators emit from both sides, held edge-on to the Sun; quoted 1,400 W/m² emission and 250 W/m² solar array. <https://aviationweek.com/space/satellites/orbiting-ai-data-centers-push-spacecraft-designs-new-extremes>
 - **[R4]** IBTimes (secondary): FCC decision of 25 Nov 2026 authorizing up to one million satellites in six shells from 500 to 1,002 km. <https://www.ibtimes.sg/A000PCh>
 - **[R5]** NASA TM X-64870 (Gary & Craven, 1974): near-Earth thermal environment criteria; albedo 0.30, Earth emitted 237 W/m². <https://ntrs.nasa.gov/api/citations/19740024206/downloads/19740024206.pdf>
 - **[R6]** NASA GSFC guideline GD-AP-2301, Earth Orbit Environmental Heating: albedo 0.25 (cold), 0.30 (nominal), 0.35 (hot). <https://extapps.ksc.nasa.gov/Reliability/Documents/Preferred_Practices/2301.pdf>
@@ -49,3 +86,11 @@ Source labels: **Author's assumption** means the value is the project author's c
 - **[R12]** NVIDIA blog: liquid-cooled AI racks validated with 45 °C coolant inlet. <https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/>
 - **[R13]** Igor's Lab (secondary): NVIDIA's listed maximum GPU temperatures for GeForce RTX 50 cards (88 to 90 °C). Not data for the space-grade Rubin hardware. <https://www.igorslab.de/en/blackwell-hotspots-and-the-endless-search-for-the-one-reliable-value/4/>
 - **[R14]** TechSpot (speculation): the AI1 coolant is unlikely to be water; ammonia is more plausible. <https://www.techspot.com/news/112710-elon-musk-reveals-spacex-230-foot-wide-orbital.html>
+- **[R15]** Wikipedia, Starmind (satellite) (secondary; cites SpaceX's page as retrieved 30 Oct 2026): AI1 has a 75 m wingspan, 30 m height, 210 kW solar array, 160 m² deployable liquid radiator, and compute rated up to 250 kW peak and 175 kW average; the design assumes 250 W/m² array output. Describes the 150/120 kW figures as an earlier draft. <https://en.wikipedia.org/wiki/Starmind_(satellite)>
+- **[R16]** NextBigFuture, Nov 2026 (secondary): lists SpaceX's current published figures (250 kW peak, 175 kW average, 75 kW per ton, 210 kW array at 250 W/m²) and notes that the specifications changed from 120/150 kW at 70 kW per ton. <https://www.nextbigfuture.com/2026/11/where-jpls-turyshev-gets-orbital-ai-data-center-mass-and-costs-wrong.html>
+- **[R17]** Converge Digest, Dec 2026 (secondary; snippet only, site blocked automated access): the published peak draw is 40 kW above the stated array rating; battery capacity and how long peak can be sustained are undisclosed. <https://convergedigest.com/fcc-spacex-starmind-orbital-ai-satellites/>
+- **[R18]** Medium, A. Kumar (secondary, analysis): 160 m² for 250 kW is about 1,562 W/m²; array of 210 kW at 250 W/m² is 840 m². <https://medium.com/@asish_kumar/nvidia-and-spacex-want-72-gpus-in-orbit-by-2027-each-satellite-will-be-wider-than-a-747-1f326f59ec64>
+- **[R19]** arXiv 2610.32260, Heterogeneous Space Data Centers: in a dawn-dusk sun-synchronous orbit the beta angle stays near 80°, above the 65.2° needed to avoid Earth's shadow; LEO eclipses last up to 35 min per 98-min orbit at 650 km. <https://arxiv.org/pdf/2610.32260>
+- **[R20]** arXiv 1701.05354, ADONIS mission proposal: triple-junction cells with 2.75% yearly degradation. <https://arxiv.org/pdf/1701.05354>
+- **[R21]** Borthomieu, as summarized in an open-access battery study: LEO satellite batteries see about 5,500 cycles per year with a cycle depth of 10 to 40% of charge. <https://core.ac.uk/download/344944012.pdf>
+- **[R22]** Deep|Space Compute (analyst Substack, secondary): working backward from the published 160 m² radiator, infers a radiator surface of about 65 to 75 °C and chip junction temperatures of 80 to 90 °C. SpaceX has not disclosed operating temperature. <https://fundaai.substack.com/p/deepspace-compute-spcx-could-reach>

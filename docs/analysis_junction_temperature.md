@@ -1,10 +1,12 @@
-# Junction-temperature analysis: can 110 m² of radiator cool a 150 kW AI1?
+# Junction-temperature analysis: can the AI1 radiator cool the GPUs?
 
 > **Status: preliminary.** This is a first-pass model with a single-node radiator and several unverified inputs (listed below). It shows *what would have to be true* for the published design to work. It does **not** show that SpaceX's design fails.
 
+> **Design revision.** SpaceX revised the AI1 design between June and October 2026. This analysis uses the **current** published figures: **250 kW peak / 175 kW average** compute, a **160 m²** radiator, a 210 kW array [R15][R16]. The earlier June 2026 design (150 kW peak / 120 kW average, 110 m² radiator [R1][R2]) is shown in one comparison table. The results have the same character in both: the average load fits, the sustained peak does not.
+
 ## The question
 
-SpaceX publishes about **110 m²** of deployable, double-sided radiators for the AI1 satellite, which has a **150 kW peak** compute payload (120 kW average) [R1][R2][R3]. At peak load, can those radiators keep the GPUs below their temperature limit, and if not, what would have to change?
+At peak load, can the published radiators keep the GPUs below their temperature limit, and if not, what would have to change?
 
 ## How the model answers it
 
@@ -15,86 +17,93 @@ junction temperature = radiator temperature + drop (cold plate, coolant loop)
 margin               = junction limit - junction temperature
 ```
 
-All results below are the **worst case over beta angles of 0°, 30°, 60° and 85°**, with the radiator held edge-on to the Sun (as SpaceX describes [R3]) unless stated otherwise. Inputs are the defaults in [`assumptions.md`](assumptions.md): emissivity 0.90, junction limit 95 °C, drop 30 K, 600 km.
+All results are the **worst case over beta angles of 0°, 30°, 60° and 85°**, with the radiator held edge-on to the Sun (as SpaceX describes [R3]) unless stated otherwise. Inputs are the defaults in [`assumptions.md`](assumptions.md): emissivity 0.90, junction limit 95 °C, drop 30 K, 600 km.
 
 ## Results
 
 | Scenario | Radiator temp | Junction temp | Margin vs 95 °C | Largest tolerable drop | Radiator area that would just work |
 |---|---|---|---|---|---|
-| **Peak 150 kW**, sun-tracking | 74.7 °C | 104.7 °C | **-9.7 K** | 20.3 K | 125 m² |
-| **Average 120 kW**, sun-tracking | 57.5 °C | 87.5 °C | **+7.5 K** | 37.5 K | 100 m² |
-| Peak 150 kW, fixed (not tracking) | 83.5 °C | 113.5 °C | -18.5 K | 11.5 K | 144 m² |
-| Peak 150 kW, fixed, end-of-life coating (α = 0.30) | 93.1 °C | 123.1 °C | -28.1 K | 1.9 K | 176 m² |
+| **Average 175 kW**, sun-tracking | 57.9 °C | 87.9 °C | **+7.1 K** | 37.1 K | 146 m² |
+| **Peak 250 kW sustained**, sun-tracking | 85.9 °C | 115.9 °C | **-20.9 K** | 9.1 K | 208 m² |
+| Peak 250 kW sustained, fixed (not tracking) | 94.3 °C | 124.3 °C | -29.3 K | 0.7 K | 242 m² |
+| Peak, fixed, end-of-life coating (α = 0.30) | 103.6 °C | 133.6 °C | -38.6 K | -8.6 K | 301 m² |
 
-### Main finding
+For comparison, the superseded June 2026 design (150 kW peak, 110 m²) gave a peak-case radiator of 74.7 °C, a margin of -9.7 K and a required area of 125 m².
 
-With the model's assumptions, **the 120 kW average load fits within the limit, but the 150 kW peak load does not**: the GPUs would run about 10 K over a 95 °C limit.
+### Main findings
 
-For the peak case to work, **any one** of these would be enough, taken on its own:
+1. **The 175 kW average load fits** within the limit, with about 7 K to spare, and would also work with an emissivity as low as 0.82.
+2. **A sustained 250 kW peak does not fit.** The GPUs would run about 21 K over a 95 °C limit.
+3. **The radiator can tolerate the peak for only a few minutes.** Starting from average load, the GPUs reach the limit after about **3 minutes** at 250 kW. This uses the placeholder thermal mass of 1.4 MJ/K (radiator, coolant and servers); the time scales in proportion, so four times the thermal mass gives about 11 minutes. SpaceX has not said how long peaks last [R17].
+
+For a *sustained* peak to work, **any one** of these would be enough, taken on its own:
 
 | Change | Needed | Model assumes |
 |---|---|---|
-| Smaller junction-to-radiator drop | 20.3 K or less | 30 K |
-| Chips rated for a hotter junction | 104.7 °C or more | 95 °C |
-| Larger radiator | 125 m² or more (+14%) | 110 m² |
-| Lower peak heat load | 132 kW or less | 150 kW |
-| Better emissivity | **Not possible**: even a perfect 1.00 gives a 28.7 K tolerable drop, short of 30 K | 0.90 |
+| Smaller junction-to-radiator drop | 9.1 K or less | 30 K |
+| Chips rated for a hotter junction | 115.9 °C or more | 95 °C |
+| Larger radiator | 208 m² or more (+30%) | 160 m² |
+| Lower sustained heat load | 192 kW or less (-23%) | 250 kW |
+| Better emissivity | **Not possible**: even a perfect 1.00 tolerates only 17.8 K | 0.90 |
 
-The last row matters: **the radiator surface cannot fix the problem on its own.** Reaching the limit requires a better cooling loop, hotter-rated chips, more area or a lower peak load. Combinations also work. For example, a 23 K drop plus a 0.95 emissivity would meet the limit.
+**The radiator surface cannot fix the sustained peak on its own.** The realistic reading is that the peak is brief, or that the cooling loop and chips are designed to run far hotter than the placeholder assumptions here.
 
 ![Largest tolerable drop versus emissivity](../figures/max_tolerable_drop.png)
 
-*Where a line is above the dashed 30 K line, the design works. At peak load the line stays below it for every emissivity up to a perfect 1.0.*
+*Where a line is above the dashed 30 K line, the design works. The average-load line crosses it near emissivity 0.82; the peak-load line never does.*
 
 ![Radiator temperature versus area](../figures/radiator_temp_vs_area.png)
 
-*Radiator temperature falls steeply with area. The published 110 m² sits where the peak-load curve is at about 75 °C.*
+*Radiator temperature falls steeply with area. At the published 160 m², the average load sits near 58 °C and the sustained peak near 86 °C.*
 
 ### How sensitive is this to the unverified 95 °C limit?
 
-Margin for the baseline peak case, under different assumed junction limits:
+Margin for the sustained peak under different assumed junction limits:
 
 | Assumed limit | 85 °C | 90 °C | 95 °C | 100 °C | 105 °C |
 |---|---|---|---|---|---|
-| Margin | -19.7 K | -14.7 K | -9.7 K | -4.7 K | +0.3 K |
+| Margin | -30.9 K | -25.9 K | -20.9 K | -15.9 K | -10.9 K |
 
-The conclusion flips only if the chips are rated to about **105 °C**. I found no official figure for the Rubin GPUs (see [`assumptions.md`](assumptions.md), reference [R13]), so this is the single most valuable number to pin down.
+The sustained-peak conclusion does not flip for any plausible limit; it would take about **116 °C**. I found no official figure for the Rubin GPUs (reference [R13] is only a proxy), so the junction limit still matters most for the *average* case, where it has a 7 K margin.
 
-### A cross-check against SpaceX's own number
+### A cross-check against published numbers
 
-Musk is reported to have quoted **1,400 W/m²** of radiator emission [R3]. For a double-sided radiator with emissivity 0.9, that corresponds to a surface temperature of roughly **70 °C** (my arithmetic). This is close to the 75 °C the model finds at peak load. So the published design appears to *intend* a hot radiator, in the 70 to 75 °C range. That in turn implies a cooling loop that runs much hotter than the 45 °C coolant inlet NVIDIA validates for its liquid-cooled racks [R12]. The two temperatures are not directly comparable, because an inlet temperature is the coldest point in the loop while the radiator figure is closer to an average. But the gap is a question worth asking.
+SpaceX's 250 kW through 160 m² is about **1,560 W/m²** of radiator [R18]. For a double-sided radiator with emissivity 0.9 that corresponds to a surface temperature near **79 °C** (my arithmetic, matching [R18]). An analyst working backward from the published radiator infers a radiator surface of about 65 to 75 °C and chip junctions of 80 to 90 °C [R22]. SpaceX has not disclosed its operating temperature.
+
+So the published design appears to *intend* a hot radiator, somewhere around 65 to 80 °C at design load. That implies a cooling loop running much hotter than the 45 °C coolant inlet NVIDIA validates for its racks [R12]. The two are not directly comparable, because an inlet temperature is the coldest point in the loop while the radiator figure is closer to an average. But the gap is a question worth asking.
 
 ## What would change the conclusion
 
 | Open question | Direction | Where it lives |
 |---|---|---|
-| What junction limit do the space-grade Rubin parts allow? | Higher limit makes the design work | `t_junction_limit_c` |
-| What is the real cold-plate and loop temperature drop? | Under about 20 K makes it work | `dt_junction_to_rad_k` |
-| Is the coating's emissivity really 0.90? | Small effect: cannot fix peak load alone | `emissivity` |
-| Does peak load really mean 150 kW of heat, or more with overhead (pumps, power conversion, laser links)? | More heat makes it worse | `power_w` |
-| Is the 110 m² one face, or both faces combined? | If combined, each face is only 55 m²: the model then puts the radiator near 135 °C, far beyond any limit | `rad_area_m2` |
-| Does the radiator stay edge-on to the Sun, with no pointing error? | A fixed radiator runs about 9 K hotter than a tracking one; a mispointed one falls in between | `track_sun_yaw` |
-| Does the coating darken over the satellite's life? | End-of-life absorptivity adds heat, mainly if sunlight reaches the surface | `solar_absorptivity` |
+| What junction limit do the space-grade Rubin parts allow? | Higher limit helps | `t_junction_limit_c` |
+| What is the real cold-plate and loop temperature drop? | Under about 9 K needed for sustained peak | `dt_junction_to_rad_k` |
+| How long do peaks last, and how much thermal mass buffers them? | Short peaks and more mass help a lot | `peak_duration_min`, mass inputs |
+| Does "peak" mean 250 kW of *heat*, or is some of it electrical overhead elsewhere? | Less heat helps | `power_w` |
+| Is the 160 m² one face, or both faces combined? | If combined, each face is 80 m² and the radiator would run far hotter | `rad_area_m2` |
+| Does the radiator stay edge-on to the Sun, with no pointing error? | A fixed radiator runs about 8 K hotter than a tracking one | `track_sun_yaw` |
+| Does the coating darken over the satellite's life? | Matters mainly if sunlight reaches the surface | `solar_absorptivity` |
 
 ## Limitations (read before quoting any number)
 
 - **Single-node radiator.** The model treats the radiator as one uniform temperature. A real pumped loop is hotter at the inlet and cooler at the outlet, and fins are never perfectly efficient. Both effects mean a real radiator needs *more* area than this model says, so these results lean optimistic.
 - **Heat load equals electrical payload power.** Other heat sources are not included.
-- **Perfect sun-tracking.** The tracking case assumes zero direct sunlight on the radiator, an idealization.
-- **Simple environment.** Earth albedo and infrared use fixed average values and a simple geometry, and no solar-cycle or seasonal variation.
-- **Secondary sources.** The 110 m², 600 km altitude and 1,400 W/m² figures come from press coverage of SpaceX's presentation, not from a SpaceX document.
-- **Unverified inputs.** The 95 °C junction limit, the 30 K drop and the masses (which mainly set the size of the temperature swing over an orbit) are the author's assumptions.
+- **Perfect sun-tracking.** The tracking case assumes zero direct sunlight on the radiator.
+- **Simple environment.** Earth albedo and infrared use fixed average values and a simple geometry.
+- **Secondary sources.** The 160 m² radiator, 250 kW and 175 kW figures come from secondary summaries of SpaceX's page [R15][R16]; I could not open the current live page. See the note in [`assumptions.md`](assumptions.md).
+- **Placeholder thermal mass.** The 3-minute peak limit depends directly on it.
+- **Unverified inputs.** The 95 °C junction limit, the 30 K drop and the masses are the author's assumptions.
 
 ## How to reproduce
 
 ```bash
 python -m starmind.sensitivity                 # print the tables above
 python -m starmind.sensitivity --plot          # also regenerate the figures
-python -m starmind.sensitivity --config config/my_case.json   # your own assumptions
+python -m starmind.sensitivity --config config/june_2026_design.json   # the superseded design
 ```
 
-The numbers in this document are checked by tests in `tests/test_sensitivity.py`. If you change the physics or the defaults on purpose, those tests will fail until this document and the expected values are updated.
+The numbers in this document are checked by tests in `tests/test_sensitivity.py`. If you change the physics or the defaults on purpose, those tests fail until this document and the expected values are updated.
 
 ## References
 
-See the reference list in [`assumptions.md`](assumptions.md): [R1] SpaceX StarMind page; [R2] Notebookcheck; [R3] Aviation Week; [R12] NVIDIA liquid-cooling blog; [R13] Igor's Lab on NVIDIA GPU temperature limits.
+See the reference list in [`assumptions.md`](assumptions.md): [R1] and [R2] (June 2026 design); [R3] Aviation Week; [R12] NVIDIA; [R13] Igor's Lab; [R15] and [R16] (current design); [R17] Converge Digest; [R18] and [R22] (analyses).
