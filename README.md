@@ -41,6 +41,10 @@ This project looks at three groups of questions.
 | `config/june_2026_design.json` | The superseded June 2026 AI1 design (150/120 kW, 110 m²), for comparison. |
 | `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
+| `src/starmind/debris.py` | Debris and collision-risk analysis: decay, dead satellites, collisions, fragments. |
+| `docs/analysis_debris.md` | Written findings and figures from the debris analysis. |
+| `src/starmind/data/atmosphere_density.csv` | Air-density table (NRLMSIS model) used for decay times. |
+| `scripts/make_density_table.py` | Regenerates that table (needs `pip install pymsis`). |
 | `src/starmind/power.py` | Power-system analysis: solar array, eclipse season and battery sizing. |
 | `docs/analysis_power.md` | Written findings and figures from the power analysis. |
 | `src/starmind/sensitivity.py` | Junction-temperature sensitivity analysis: what must be true for the radiator to work. |
@@ -99,6 +103,9 @@ python -m starmind.sensitivity
 
 # Power-system analysis: array, eclipse season, battery
 python -m starmind.power --plot
+
+# Debris and collision risk across the six FCC-authorized shells
+python -m starmind.debris --plot
 ```
 
 You can also change assumptions from Python code:
@@ -136,7 +143,7 @@ SpaceX revised the AI1 design between June and October 2026, and press coverage 
 - [ ] Add end-of-life coating degradation and radiator fin efficiency
 - [x] Solar array and battery sizing (see `docs/analysis_power.md`)
 - [ ] Find the primary source for the current AI1 figures (SpaceX page, FCC docket)
-- [ ] Debris, collision and decay analysis (`debris.py`)
+- [x] Debris, collision and decay analysis (see `docs/analysis_debris.md`)
 - [ ] Astronomy impact: brightness and glint (`astronomy.py`)
 - [ ] Terrestrial impact analysis and ground data center comparison
 
