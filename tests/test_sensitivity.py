@@ -11,13 +11,14 @@ import math
 
 import pytest
 
-from starmind.assumptions import ThermalAssumptions
+from starmind.assumptions import Assumptions
 from starmind.sensitivity import (
     breakeven_area_m2,
     junction_limit_table,
     junction_margin_k,
     junction_temp_c,
     main,
+    peak_duration_limit_min,
     make_figures,
     max_heat_load_w,
     max_tolerable_dt_k,
@@ -28,7 +29,7 @@ from starmind.sensitivity import (
     worst_case_radiator_temp_c,
 )
 
-BASE = ThermalAssumptions()
+BASE = Assumptions()
 
 
 # ---------------------------------------------------------------------------
@@ -65,11 +66,13 @@ def test_tracking_radiator_is_not_hotter_than_fixed_blade():
 # Direction of change
 # ---------------------------------------------------------------------------
 def test_more_heat_load_makes_margin_worse():
-    assert junction_margin_k(BASE.with_overrides(power_w=170e3)) < junction_margin_k(BASE)
+    more = BASE.with_overrides(power_w=BASE.power_w * 1.1)
+    assert junction_margin_k(more) < junction_margin_k(BASE)
 
 
 def test_more_area_makes_margin_better():
-    assert junction_margin_k(BASE.with_overrides(rad_area_m2=130)) > junction_margin_k(BASE)
+    bigger = BASE.with_overrides(rad_area_m2=BASE.rad_area_m2 * 1.2)
+    assert junction_margin_k(bigger) > junction_margin_k(BASE)
 
 
 def test_higher_emissivity_makes_margin_better():
@@ -93,14 +96,14 @@ def test_slightly_smaller_than_breakeven_area_fails_and_larger_passes():
 
 
 def test_required_emissivity_gives_zero_margin_when_achievable():
-    avg = BASE.with_overrides(power_w=120e3)
+    avg = BASE.with_overrides(power_w=BASE.avg_load_w)
     eps = required_emissivity(avg)
     assert 0.05 < eps < 1.0
     assert junction_margin_k(avg.with_overrides(emissivity=eps)) == pytest.approx(0.0, abs=0.05)
 
 
 def test_required_emissivity_is_infinite_when_impossible():
-    """At peak load with 110 m^2, even a perfect emitter is not enough."""
+    """At peak load with the published radiator, even a perfect emitter is not enough."""
     assert required_emissivity(BASE) == math.inf
 
 
@@ -152,17 +155,48 @@ def test_junction_limit_table_margin_rises_one_for_one_with_limit():
 # ---------------------------------------------------------------------------
 def test_golden_values_baseline_peak_case():
     w = what_must_change(BASE)
-    assert w["radiator_temp_c"] == pytest.approx(74.7, abs=0.3)
-    assert w["max_dt_k"] == pytest.approx(20.3, abs=0.3)
-    assert w["min_area_m2"] == pytest.approx(125, abs=2)
-    assert w["max_load_w"] / 1e3 == pytest.approx(132, abs=2)
+    assert w["radiator_temp_c"] == pytest.approx(85.9, abs=0.3)
+    assert w["max_dt_k"] == pytest.approx(9.1, abs=0.3)
+    assert w["min_area_m2"] == pytest.approx(208, abs=2)
+    assert w["max_load_w"] / 1e3 == pytest.approx(192, abs=2)
 
 
 def test_golden_values_average_load_case():
-    avg = BASE.with_overrides(power_w=120e3)
-    assert worst_case_radiator_temp_c(avg) == pytest.approx(57.5, abs=0.3)
-    assert junction_margin_k(avg) > 0          # 120 kW average is within the limit
+    avg = BASE.with_overrides(power_w=BASE.avg_load_w)
+    assert worst_case_radiator_temp_c(avg) == pytest.approx(57.9, abs=0.3)
+    assert junction_margin_k(avg) > 0          # the 175 kW average is within the limit
     assert required_emissivity(avg) == pytest.approx(0.82, abs=0.02)
+
+
+# ---------------------------------------------------------------------------
+# How long can the peak last?
+# ---------------------------------------------------------------------------
+def test_peak_duration_golden_value():
+    """With the placeholder thermal masses the radiator tolerates only a few minutes."""
+    assert peak_duration_limit_min(BASE) == pytest.approx(2.7, abs=0.4)
+
+
+def test_peak_that_can_be_sustained_returns_infinity():
+    assert peak_duration_limit_min(BASE, peak_w=150e3) == math.inf
+
+
+def test_longer_peak_tolerated_with_more_thermal_mass():
+    heavy = BASE.with_overrides(rad_mass_kg=BASE.rad_mass_kg * 2,
+                                coolant_mass_kg=BASE.coolant_mass_kg * 2,
+                                server_mass_kg=BASE.server_mass_kg * 2)
+    ratio = peak_duration_limit_min(heavy) / peak_duration_limit_min(BASE)
+    assert ratio == pytest.approx(2.0, rel=0.1)       # time scales with heat capacity
+
+
+def test_bigger_peak_gives_shorter_duration():
+    mild = peak_duration_limit_min(BASE, peak_w=210e3)
+    harsh = peak_duration_limit_min(BASE, peak_w=250e3)
+    assert harsh < mild
+
+
+def test_peak_duration_is_zero_if_already_over_the_limit():
+    hot = BASE.with_overrides(rad_area_m2=60.0)       # average load alone already too hot
+    assert peak_duration_limit_min(hot) == 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -171,7 +205,8 @@ def test_golden_values_average_load_case():
 def test_command_line_report_prints_key_sections(capsys):
     main([])
     out = capsys.readouterr().out
-    assert "Peak 150 kW, sun-tracking" in out
+    assert "Peak 250 kW, sun-tracking" in out
+    assert "Peak duration" in out
     assert "ANY ONE of these would do" in out
     assert "different junction limits" in out
 

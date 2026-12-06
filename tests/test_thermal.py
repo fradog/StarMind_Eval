@@ -19,7 +19,7 @@ import math
 
 import pytest
 
-from starmind.assumptions import ThermalAssumptions
+from starmind.assumptions import Assumptions
 from starmind.thermal import (
     MU_EARTH,
     R_EARTH_M,
@@ -224,15 +224,15 @@ def test_result_arrays_have_one_entry_per_step():
 
 
 def test_result_remembers_the_assumptions_used():
-    custom = ThermalAssumptions(power_w=120e3)
+    custom = Assumptions(power_w=120e3)
     result = run_orbital_thermal_sim(0, custom)
     assert result.assumptions.power_w == 120e3
 
 
 def test_keyword_overrides_do_not_change_the_object_passed_in():
-    custom = ThermalAssumptions()
+    custom = Assumptions()
     run_orbital_thermal_sim(0, custom, power_w=999e3)
-    assert custom.power_w == ThermalAssumptions().power_w
+    assert custom.power_w == Assumptions().power_w
 
 
 def test_heat_balance_closes_at_steady_state():
@@ -257,12 +257,12 @@ def test_heat_balance_closes_at_steady_state():
 # ---------------------------------------------------------------------------
 def test_golden_values_default_case_tracked():
     r = run_orbital_thermal_sim(0, track_sun_yaw=True)
-    assert r.area_worst_case_m2 == pytest.approx(125.2, rel=0.01)
+    assert r.area_worst_case_m2 == pytest.approx(208.7, rel=0.01)
     assert r.eclipse_min == pytest.approx(35.5, abs=0.2)
-    assert r.t_trace_c.max() == pytest.approx(74.7, abs=0.5)
+    assert r.t_trace_c.max() == pytest.approx(85.9, abs=0.5)
 
 
 def test_golden_values_default_case_fixed():
     r = run_orbital_thermal_sim(0, track_sun_yaw=False)
-    assert r.area_worst_case_m2 == pytest.approx(146.8, rel=0.01)
-    assert r.t_trace_c.max() == pytest.approx(83.5, abs=0.5)
+    assert r.area_worst_case_m2 == pytest.approx(244.6, rel=0.01)
+    assert r.t_trace_c.max() == pytest.approx(94.3, abs=0.5)
