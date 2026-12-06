@@ -1,0 +1,4 @@
+{
+  "_comment": "SpaceX's published AVERAGE compute payload (175 kW) as the heat load, instead of the 250 kW peak. Everything not listed keeps its default value.",
+  "power_w": 175000
+}

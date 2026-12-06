@@ -1,0 +1,8 @@
+{
+  "_comment": "The SUPERSEDED June 2026 AI1 design (150 kW peak / 120 kW average, 110 m2 radiator, 70 kW per ton, 150 kW array at 250 W/m2). SpaceX has since revised these figures. Kept for comparison with earlier results.",
+  "power_w": 150000,
+  "avg_load_w": 120000,
+  "rad_area_m2": 110,
+  "vehicle_kw_per_ton": 70,
+  "array_rated_w": 150000
+}

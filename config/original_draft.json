@@ -1,5 +1,5 @@
 {
-  "_comment": "The values in the first draft of the model, kept for comparison. The 175 kW figure was produced by an AI assistant and is NOT a published SpaceX number. Altitude and radiator area were also the draft's own choices.",
+  "_comment": "The values in the first draft of the model, kept for comparison. 175 kW matches SpaceX's current published AVERAGE compute payload (the draft used it as the peak heat load). The 150 m2 radiator and 700 km altitude were the draft's own choices, not published figures.",
   "power_w": 175000,
   "altitude_km": 700,
   "rad_area_m2": 150
