@@ -1,4 +1,0 @@
-{
-  "_comment": "SpaceX's published AVERAGE compute payload (120 kW) instead of the 150 kW peak. Everything not listed keeps its default value.",
-  "power_w": 120000
-}
