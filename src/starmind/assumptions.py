@@ -26,9 +26,15 @@ from pathlib import Path
 from typing import Any, Dict, Union
 
 # Order in which groups appear in the generated documentation
-GROUP_ORDER = ["Mission", "Radiator and thermal", "Environment",
-               "Power system", "Debris and collisions", "Numerical settings"]
-
+GROUP_ORDER = [
+    "Mission",
+    "Radiator and thermal",
+    "Environment",
+    "Power system",
+    "Debris and collisions",
+    "Astronomy",
+    "Numerical settings",
+]
 
 def _param(default, units, description, source="Not yet sourced",
            positive=False, min_value=None, max_value=None, group="Other"):
@@ -305,6 +311,20 @@ class Assumptions:
         "(an upper bound: deployment runs to 2040)",
         positive=True, group="Debris and collisions")
 
+    # --- Astronomy --------------------------------------------------------
+    per_area_magnitude: float = _param(
+        12.38, "mag", "Normalized brightness of 1 m² of satellite surface at "
+        "1,000 km range (larger = fainter; default matches Starlink Mini)",
+        "Scaled from Starlink Mini measured magnitude 7.22 at 1,000 km over "
+        "116 m² surface area (7.22 + 2.5 log10(116) = 12.38) [R31][R32]",
+        positive=True, group="Astronomy")
+    sso_ltan_spread_hours: float = _param(
+        0.5, "hours", "Total spread in local time of ascending node across "
+        "sun-synchronous orbital planes (centered on ltan_hours)",
+        "Author's assumption for multi-plane dawn-dusk SSO spacing around "
+        "the 06:00 terminator [R19]",
+        min_value=0.0, max_value=24.0, group="Astronomy")
+   
     # --- Numerical settings (not physical assumptions) --------------------
     steps: int = _param(
         720, "-", "Time steps per orbit", "Numerical setting",
