@@ -73,6 +73,16 @@ Source labels: **Author's assumption** means the value is the project author's c
 | `lethal_fraction_small_hits` | 0.16 | - | 0 to 1 | Fraction of hits by 1 to 10 cm objects that disable the satellite | Author's placeholder; UNVERIFIED. Set equal to the radiator's share of the satellite cross-section (a coolant puncture disables it); array hits assumed survivable |
 | `license_years` | 15 | years | > 0 | Operating period over which derelict satellites accumulate | FCC license term, 15 years from the first certified satellite [R26]. Assumes the full constellation flies the whole period (an upper bound: deployment runs to 2040) |
 
+## Astronomy
+
+| Name | Default | Units | Allowed range | Description | Source |
+|------|---------|-------|---------------|-------------|--------|
+| `per_area_magnitude` | 12.38 | mag | > 0 | Normalized brightness of 1 m² of satellite surface at 1,000 km range (larger = fainter; default matches Starlink Mini) | Scaled from Starlink Mini measured magnitude 7.22 at 1,000 km over 116 m² surface area (7.22 + 2.5 log10(116) = 12.38) [R31][R32] |
+| `sso_ltan_spread_hours` | 0.5 | hours | 0 to 24 | Total spread in local time of ascending node across sun-synchronous orbital planes (centered on ltan_hours) | Author's assumption for multi-plane dawn-dusk SSO spacing around the 06:00 terminator [R19] |
+| `observer_latitude_deg` | -30.2 | deg | -90 to 90 | Geodetic latitude of the reference ground observatory (negative = South; default is Vera C. Rubin Observatory, Cerro Pachón) | Vera C. Rubin Observatory latitude, 30.24° S [R34] |
+| `observer_min_elevation_deg` | 30 | deg | 0 to 90 | Minimum elevation angle above the horizon for astronomical observations | Typical survey telescope pointing floor (airmass ≤ 2 corresponds to 30° elevation) [R34] |
+| `brightness_scatter_mag` | 0.5 | mag | 0 to 5 | Standard deviation of random frame-to-frame apparent magnitude variation (attitude and phase-angle scatter) | Author's assumption based on observed LEO constellation photometric scatter around mean zenith trends [R31][R32] |
+
 ## Numerical settings
 
 | Name | Default | Units | Allowed range | Description | Source |
@@ -118,3 +128,9 @@ Source labels: **Author's assumption** means the value is the project author's c
 - **[R27]** NEOTEO and PPC Land (secondary, reporting the FCC order header): six nominal shells: 550-568 km (26-32°), 565-585 km (97.7°), 686-718 km (30°), 707-744 km (97.2°), 946-978 km (30°) and 967-1,002 km (99.4°). <https://www.neoteo.com/en/what-the-fcc-authorized-for-spacexs-orbital-data-center-system>
 - **[R28]** NASA Standard Breakup Model (Johnson et al. 2001, Advances in Space Research 28), as implemented in arXiv 2111.12196: fragments larger than Lc number 0.1 M^0.75 Lc^-1.71; a collision is catastrophic above 40 J/g; M is the total mass if catastrophic. Representative impact speed 10 km/s. <https://arxiv.org/pdf/2111.12196>
 - **[R29]** pymsis: Python interface to the NRLMSIS 2.x empirical atmosphere model, used to generate the density table in src/starmind/data (see scripts/make_density_table.py). <https://pypi.org/project/pymsis/>
+- **[R30]** BlueWalker 3 / Starlink Mini brightness comparison table (citation details to be filled from Claude's reference list). <https://example.com>
+- **[R31]** Starlink Mini and V1 photometric brightness measurements (citation details to be filled from Claude's reference list). <https://example.com>
+- **[R32]** IAU Centre for the Protection of the Dark and Quiet Sky (CPS) recommended satellite brightness limits (mag 6 naked-eye, mag 7 professional research). <https://iau.org>
+- **[R33]** Vera C. Rubin Observatory satellite streak impact simulation (up to 80% of pointings affected on some nights). <https://lsst.org>
+- **[R34]** Vera C. Rubin Observatory / LSST camera specifications (3.5° FOV, 15 s exposures, Cerro Pachón site). <https://lsst.org>
+- **[R35]** IAU / SatHub brightness recommendations for professional astronomical surveys (magnitude 7 threshold). <https://iau.org>

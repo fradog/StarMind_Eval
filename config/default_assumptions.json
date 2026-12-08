@@ -41,6 +41,11 @@
   "avoidance_success": 0.9999,
   "lethal_fraction_small_hits": 0.16,
   "license_years": 15.0,
+  "per_area_magnitude": 12.38,
+  "sso_ltan_spread_hours": 0.5,
+  "observer_latitude_deg": -30.2,
+  "observer_min_elevation_deg": 30.0,
+  "brightness_scatter_mag": 0.5,
   "steps": 720,
   "n_orbits": 5
 }
