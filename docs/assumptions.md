@@ -12,7 +12,7 @@ Source labels: **Author's assumption** means the value is the project author's c
 |------|---------|-------|---------------|-------------|--------|
 | `power_w` | 250000 | W | > 0 | Peak compute power; also the peak heat the radiator must reject | SpaceX published peak compute payload, up to 250 kW [R15][R16]. All electrical power is assumed to become heat. Superseded June 2026 design: 150 kW [R1] |
 | `avg_load_w` | 175000 | W | > 0 | Average compute power | SpaceX published average compute payload, 175 kW [R15][R16]. Superseded June 2026 design: 120 kW [R1] |
-| `altitude_km` | 600 | km | > 0 | Circular orbit altitude | Reported operating altitude, about 600 km [R2] (secondary source); FCC-authorized shells span 500 to 1,002 km [R4] |
+| `altitude_km` | 575 | km | > 0 | Circular orbit altitude | Reported operating altitude, about 600 km [R2] (secondary source); FCC-authorized shells span 500 to 1,002 km [R4] |
 | `ltan_hours` | 6 | hours | 0 to 24 | Local time of the orbit's ascending node on the sun-synchronous orbit (6 = dawn-dusk) | Author's assumption. SpaceX says sun-synchronous orbit for 'continuous solar power' [R1] but has not published the local time; dawn-dusk keeps the Sun angle high [R19] |
 | `vehicle_kw_per_ton` | 75 | kW/ton | > 0 | Published vehicle efficiency (compute power per tonne of whole satellite) | SpaceX published figure, 75 kW per ton [R16]; the reference power (peak or average) is not stated. Superseded June design: 70 [R1] |
 
@@ -78,9 +78,9 @@ Source labels: **Author's assumption** means the value is the project author's c
 | Name | Default | Units | Allowed range | Description | Source |
 |------|---------|-------|---------------|-------------|--------|
 | `per_area_magnitude` | 12.38 | mag | > 0 | Normalized brightness of 1 m² of satellite surface at 1,000 km range (larger = fainter; default matches Starlink Mini) | Scaled from Starlink Mini measured magnitude 7.22 at 1,000 km over 116 m² surface area (7.22 + 2.5 log10(116) = 12.38) [R31][R32] |
-| `sso_ltan_spread_hours` | 0.5 | hours | 0 to 24 | Total spread in local time of ascending node across sun-synchronous orbital planes (centered on ltan_hours) | Author's assumption for multi-plane dawn-dusk SSO spacing around the 06:00 terminator [R19] |
-| `observer_latitude_deg` | -30.2 | deg | -90 to 90 | Geodetic latitude of the reference ground observatory (negative = South; default is Vera C. Rubin Observatory, Cerro Pachón) | Vera C. Rubin Observatory latitude, 30.24° S [R34] |
-| `observer_min_elevation_deg` | 30 | deg | 0 to 90 | Minimum elevation angle above the horizon for astronomical observations | Typical survey telescope pointing floor (airmass ≤ 2 corresponds to 30° elevation) [R34] |
+| `sso_ltan_spread_hours` | 0 | hours | 0 to 24 | Total spread in local time of ascending node across sun-synchronous orbital planes (centered on ltan_hours) | Author's assumption for multi-plane dawn-dusk SSO spacing around the 06:00 terminator [R19] |
+| `observer_latitude_deg` | -30.24 | deg | -90 to 90 | Geodetic latitude of the reference ground observatory (negative = South; default is Vera C. Rubin Observatory, Cerro Pachón) | Vera C. Rubin Observatory latitude, 30.24° S [R34] |
+| `observer_min_elevation_deg` | 20 | deg | 0 to 90 | Minimum elevation angle above the horizon for astronomical observations | Typical survey telescope pointing floor (airmass ≤ 2 corresponds to 30° elevation) [R34] |
 | `brightness_scatter_mag` | 0.5 | mag | 0 to 5 | Standard deviation of random frame-to-frame apparent magnitude variation (attitude and phase-angle scatter) | Author's assumption based on observed LEO constellation photometric scatter around mean zenith trends [R31][R32] |
 
 ## Numerical settings

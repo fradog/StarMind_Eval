@@ -1,7 +1,7 @@
 {
   "power_w": 250000.0,
   "avg_load_w": 175000.0,
-  "altitude_km": 600.0,
+  "altitude_km": 575.0,
   "ltan_hours": 6.0,
   "vehicle_kw_per_ton": 75.0,
   "rad_area_m2": 160.0,
@@ -42,9 +42,9 @@
   "lethal_fraction_small_hits": 0.16,
   "license_years": 15.0,
   "per_area_magnitude": 12.38,
-  "sso_ltan_spread_hours": 0.5,
-  "observer_latitude_deg": -30.2,
-  "observer_min_elevation_deg": 30.0,
+  "sso_ltan_spread_hours": 0.0,
+  "observer_latitude_deg": -30.24,
+  "observer_min_elevation_deg": 20.0,
   "brightness_scatter_mag": 0.5,
   "steps": 720,
   "n_orbits": 5
