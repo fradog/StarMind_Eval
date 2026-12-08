@@ -75,7 +75,7 @@ class Shell:
     
     @property
     def inclination_deg(self) -> float:
-        val = str(self.inclination).replace("°", "").strip()
+        val = str(self.inclination).split("(")[0].replace("°", "").strip()
         if "-" in val:
             lo, hi = val.split("-")
             return 0.5 * (float(lo) + float(hi))
