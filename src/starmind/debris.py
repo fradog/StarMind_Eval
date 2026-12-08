@@ -72,6 +72,10 @@ class Shell:
     @property
     def mid_km(self):
         return 0.5 * (self.alt_min_km + self.alt_max_km)
+    
+    @property
+    def inclination_deg(self): 
+        return self.inclination
 
 
 # Source: FCC Order DA 26-1273 as reported in [R27]. Plan acceptance: [R26].
