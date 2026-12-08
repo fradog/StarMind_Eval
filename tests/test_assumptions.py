@@ -36,7 +36,7 @@ def test_defaults_follow_published_spacex_figures():
     assert a.array_rated_w == 210e3
     assert a.array_specific_power_w_m2 == 250.0
     assert a.vehicle_kw_per_ton == 75.0
-    assert a.altitude_km == 600.0
+    assert a.altitude_km == 575.0
 
 
 def test_design_temperature_is_junction_limit_minus_drop():
