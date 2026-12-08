@@ -74,8 +74,12 @@ class Shell:
         return 0.5 * (self.alt_min_km + self.alt_max_km)
     
     @property
-    def inclination_deg(self): 
-        return self.inclination
+    def inclination_deg(self) -> float:
+        val = str(self.inclination).replace("°", "").strip()
+        if "-" in val:
+            lo, hi = val.split("-")
+            return 0.5 * (float(lo) + float(hi))
+        return float(val)
 
 
 # Source: FCC Order DA 26-1273 as reported in [R27]. Plan acceptance: [R26].
