@@ -78,7 +78,7 @@ class Assumptions:
         "Superseded June 2026 design: 120 kW [R1]",
         positive=True, group="Mission")
     altitude_km: float = _param(
-        600.0, "km", "Circular orbit altitude",
+        575.0, "km", "Circular orbit altitude",
         "Reported operating altitude, about 600 km [R2] (secondary source); "
         "FCC-authorized shells span 500 to 1,002 km [R4]",
         positive=True, group="Mission")
@@ -319,18 +319,18 @@ class Assumptions:
         "116 m² surface area (7.22 + 2.5 log10(116) = 12.38) [R31][R32]",
         positive=True, group="Astronomy")
     sso_ltan_spread_hours: float = _param(
-        0.5, "hours", "Total spread in local time of ascending node across "
+        0.0, "hours", "Total spread in local time of ascending node across "
         "sun-synchronous orbital planes (centered on ltan_hours)",
         "Author's assumption for multi-plane dawn-dusk SSO spacing around "
         "the 06:00 terminator [R19]",
         min_value=0.0, max_value=24.0, group="Astronomy")
     observer_latitude_deg: float = _param(
-        -30.2, "deg", "Geodetic latitude of the reference ground observatory "
+        -30.24, "deg", "Geodetic latitude of the reference ground observatory "
         "(negative = South; default is Vera C. Rubin Observatory, Cerro Pachón)",
         "Vera C. Rubin Observatory latitude, 30.24° S [R34]",
         min_value=-90.0, max_value=90.0, group="Astronomy")
     observer_min_elevation_deg: float = _param(
-        30.0, "deg", "Minimum elevation angle above the horizon for "
+        20.0, "deg", "Minimum elevation angle above the horizon for "
         "astronomical observations",
         "Typical survey telescope pointing floor (airmass ≤ 2 corresponds to "
         "30° elevation) [R34]",
