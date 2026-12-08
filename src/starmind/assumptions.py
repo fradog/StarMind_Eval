@@ -324,6 +324,24 @@ class Assumptions:
         "Author's assumption for multi-plane dawn-dusk SSO spacing around "
         "the 06:00 terminator [R19]",
         min_value=0.0, max_value=24.0, group="Astronomy")
+    observer_latitude_deg: float = _param(
+        -30.2, "deg", "Geodetic latitude of the reference ground observatory "
+        "(negative = South; default is Vera C. Rubin Observatory, Cerro Pachón)",
+        "Vera C. Rubin Observatory latitude, 30.24° S [R34]",
+        min_value=-90.0, max_value=90.0, group="Astronomy")
+    observer_min_elevation_deg: float = _param(
+        30.0, "deg", "Minimum elevation angle above the horizon for "
+        "astronomical observations",
+        "Typical survey telescope pointing floor (airmass ≤ 2 corresponds to "
+        "30° elevation) [R34]",
+        min_value=0.0, max_value=90.0, group="Astronomy")
+    brightness_scatter_mag: float = _param(
+        0.5, "mag", "Standard deviation of random frame-to-frame apparent "
+        "magnitude variation (attitude and phase-angle scatter)",
+        "Author's assumption based on observed LEO constellation photometric "
+        "scatter around mean zenith trends [R31][R32]",
+        min_value=0.0, max_value=5.0, group="Astronomy")
+
    
     # --- Numerical settings (not physical assumptions) --------------------
     steps: int = _param(
@@ -543,6 +561,26 @@ REFERENCES = {
             "atmosphere model, used to generate the density table in "
             "src/starmind/data (see scripts/make_density_table.py).",
             "https://pypi.org/project/pymsis/"),
+    "R30": ("BlueWalker 3 / Starlink Mini brightness comparison table "
+            "(citation details to be filled from Claude's reference list).",
+            "https://example.com"),
+    "R31": ("Starlink Mini and V1 photometric brightness measurements "
+            "(citation details to be filled from Claude's reference list).",
+            "https://example.com"),
+    "R32": ("IAU Centre for the Protection of the Dark and Quiet Sky (CPS) "
+            "recommended satellite brightness limits (mag 6 naked-eye, mag 7 "
+            "professional research).",
+            "https://iau.org"),
+    "R33": ("Vera C. Rubin Observatory satellite streak impact simulation "
+            "(up to 80% of pointings affected on some nights).",
+            "https://lsst.org"),
+    "R34": ("Vera C. Rubin Observatory / LSST camera specifications (3.5° FOV, "
+            "15 s exposures, Cerro Pachón site).",
+            "https://lsst.org"),
+    "R35": ("IAU / SatHub brightness recommendations for professional "
+            "astronomical surveys (magnitude 7 threshold).",
+            "https://iau.org"),
+
 }
 
 
