@@ -41,6 +41,10 @@ This project looks at three groups of questions.
 | `config/june_2026_design.json` | The superseded June 2026 AI1 design (150/120 kW, 110 m²), for comparison. |
 | `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
+| `src/starmind/terrestrial.py` | Launch and re-entry footprint, and the space-versus-ground carbon and cost comparison. |
+| `docs/analysis_terrestrial.md` | Written findings and figures from that comparison. |
+| `src/starmind/astronomy.py` | Astronomy impact: satellite brightness, sky counts and streaks per exposure. |
+| `docs/analysis_astronomy.md` | Written findings and figures from the astronomy analysis. |
 | `src/starmind/debris.py` | Debris and collision-risk analysis: decay, dead satellites, collisions, fragments. |
 | `docs/analysis_debris.md` | Written findings and figures from the debris analysis. |
 | `src/starmind/data/atmosphere_density.csv` | Air-density table (NRLMSIS model) used for decay times. |
@@ -86,7 +90,7 @@ python -m starmind.thermal --beta 30
 python -m starmind.thermal --beta 30 --set power_w=200000 --set rad_area_m2=170
 
 # Defaults follow SpaceX's current published AI1 figures (250 kW peak, 175 kW
-# average, 160 m² radiator, 210 kW array, 600 km).
+# average, 160 m² radiator, 210 kW array, 575 km).
 # Try the 175 kW average-load case, or the superseded June 2026 design:
 python -m starmind.thermal --beta 30 --config config/average_load_175kw.json
 python -m starmind.thermal --beta 30 --config config/june_2026_design.json
@@ -106,6 +110,12 @@ python -m starmind.power --plot
 
 # Debris and collision risk across the six FCC-authorized shells
 python -m starmind.debris --plot
+
+# Astronomy impact: brightness, satellites overhead, streaks
+python -m starmind.astronomy --plot
+
+# Launch/re-entry footprint and space-versus-ground carbon and cost
+python -m starmind.terrestrial --plot
 ```
 
 You can also change assumptions from Python code:
@@ -144,8 +154,8 @@ SpaceX revised the AI1 design between June and October 2026, and press coverage 
 - [x] Solar array and battery sizing (see `docs/analysis_power.md`)
 - [ ] Find the primary source for the current AI1 figures (SpaceX page, FCC docket)
 - [x] Debris, collision and decay analysis (see `docs/analysis_debris.md`)
-- [ ] Astronomy impact: brightness and glint (`astronomy.py`)
-- [ ] Terrestrial impact analysis and ground data center comparison
+- [x] Astronomy impact: brightness and sky counts (see `docs/analysis_astronomy.md`)
+- [x] Terrestrial impact analysis and ground data center comparison (see `docs/analysis_terrestrial.md`)
 
 ## A note on methods and AI assistance
 
