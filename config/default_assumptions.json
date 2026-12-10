@@ -59,14 +59,6 @@
   "electricity_price_per_kwh": 0.07,
   "launch_cost_per_kg": 650.0,
   "spacecraft_build_cost_per_kw": 8000.0,
-  "alumina_particle_diameter_nm": 50.0,
-  "alumina_density_kg_m3": 3950.0,
-  "alumina_fraction_reaching_layer": 1.0,
-  "alumina_residence_years": 2.0,
-  "aerosol_layer_bottom_km": 15.0,
-  "aerosol_layer_top_km": 30.0,
-  "aerosol_zone_min_latitude_deg": 40.0,
-  "background_aerosol_sad_um2_cm3": 0.75,
   "steps": 720,
   "n_orbits": 5
 }
