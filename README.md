@@ -51,6 +51,8 @@ This project looks at three groups of questions.
 | `scripts/make_density_table.py` | Regenerates that table (needs `pip install pymsis`). |
 | `src/starmind/power.py` | Power-system analysis: solar array, eclipse season and battery sizing. |
 | `docs/analysis_power.md` | Written findings and figures from the power analysis. |
+| `docs/summary.md` | **Start here for results:** ties the five analyses together, with headline numbers, cross-cutting themes and confidence levels. |
+| `src/starmind/summary.py` | Computes every headline number in the summary (`python -m starmind.summary`). A test checks the document against it. |
 | `src/starmind/sensitivity.py` | Junction-temperature sensitivity analysis: what must be true for the radiator to work. |
 | `docs/analysis_junction_temperature.md` | Written findings and figures from that analysis. |
 | `figures/` | Figures produced by the analysis. |
@@ -116,6 +118,9 @@ python -m starmind.astronomy --plot
 
 # Launch/re-entry footprint and space-versus-ground carbon and cost
 python -m starmind.terrestrial --plot
+
+# Print every headline number used in docs/summary.md
+python -m starmind.summary
 ```
 
 You can also change assumptions from Python code:
@@ -156,6 +161,7 @@ SpaceX revised the AI1 design between June and October 2026, and press coverage 
 - [x] Debris, collision and decay analysis (see `docs/analysis_debris.md`)
 - [x] Astronomy impact: brightness and sky counts (see `docs/analysis_astronomy.md`)
 - [x] Terrestrial impact analysis and ground data center comparison (see `docs/analysis_terrestrial.md`)
+- [x] Summary document tying the five analyses together (see `docs/summary.md`)
 
 ## A note on methods and AI assistance
 
