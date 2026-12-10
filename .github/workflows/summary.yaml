@@ -1,0 +1,48 @@
+name: Run all analyses
+
+# Run this by hand: GitHub > Actions tab > "Run all analyses" > "Run workflow".
+# It runs every analysis and the summary from the code in the repo, shows
+# the printed results on the run's summary page, and attaches the reports and
+# figures as a downloadable zip (under "Artifacts" at the bottom of the run).
+on:
+  workflow_dispatch:
+
+jobs:
+  analyses:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the project
+        run: pip install -e .
+
+      - name: Run every analysis
+        run: |
+          mkdir -p out/reports out/figures
+          python -m starmind.thermal --beta 0 --no-plot   | tee out/reports/1_thermal.txt
+          python -m starmind.sensitivity --plot --outdir out/figures | tee out/reports/2_junction_temperature.txt
+          python -m starmind.power --plot --outdir out/figures       | tee out/reports/3_power.txt
+          python -m starmind.debris --plot --outdir out/figures      | tee out/reports/4_debris.txt
+          python -m starmind.astronomy --plot --outdir out/figures   | tee out/reports/5_astronomy.txt
+          python -m starmind.terrestrial --plot --outdir out/figures | tee out/reports/6_terrestrial.txt
+          python -m starmind.reentry --plot --outdir out/figures     | tee out/reports/7_reentry.txt
+          python -m starmind.summary                                 | tee out/reports/0_summary.txt
+
+      - name: Show the results on the run's summary page
+        run: |
+          for f in out/reports/*.txt; do
+            echo "### $(basename "$f" .txt)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat "$f" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Attach the reports and figures
+        uses: actions/upload-artifact@v6
+        with:
+          name: starmind-results
+          path: out/

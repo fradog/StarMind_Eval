@@ -1,0 +1,54 @@
+name: Check source links
+
+# Runs every Monday, and by hand from the Actions tab (Check source links >
+# Run workflow). It checks every web link in the reference list, README and
+# docs. Pages that are gone are reported in a GitHub issue; pages that merely
+# refuse automated visitors are listed but do not count as failures.
+on:
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the project
+        run: pip install -e .
+
+      - name: Check the links
+        id: check
+        continue-on-error: true
+        run: python -m starmind.linkcheck --report links_report.md
+
+      - name: Show the report on the run's summary page
+        if: always()
+        run: |
+          echo '## Source link check' >> "$GITHUB_STEP_SUMMARY"
+          cat links_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update an issue if links are broken
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh issue list --state open --search "Broken source links in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file links_report.md
+          else
+            gh issue create --title "Broken source links" --body-file links_report.md
+          fi
+
+      - name: Fail the run if links are broken
+        if: steps.check.outcome == 'failure'
+        run: exit 1
