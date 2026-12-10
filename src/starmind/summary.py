@@ -102,6 +102,11 @@ def headline_numbers(a=None):
     add("Terrestrial", "launch_co2", "Launch CO2 per year", f"{launches['co2_mt_per_year']:.1f} Mt")
     add("Terrestrial", "alumina", "Aluminum oxide from re-entry per year",
         f"{round(t.reentry_summary(a)['alumina_t_per_year'], -3):,.0f} tonnes")
+    from starmind import reentry
+    add("Terrestrial", "surface_ratio", "Re-entry particle surface versus natural aerosol (50 nm, 2 years)",
+        f"{reentry.surface_ratio(a):.2f} times")
+    add("Terrestrial", "surface_breakeven", "Particle diameter at which the two are equal",
+        f"{reentry.breakeven_diameter_nm(a):.0f} nm")
     add("Terrestrial", "carbon_ratio", "Ground carbon versus space (launch only)",
         f"{t.ground_co2_per_kw_year(a) / t.space_co2_per_kw_year(a):.0f} times")
     add("Terrestrial", "breakeven_grid", "Grid intensity where ground matches space",

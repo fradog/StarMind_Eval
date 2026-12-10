@@ -28,7 +28,8 @@ from typing import Any, Dict, Union
 # Order in which groups appear in the generated documentation
 GROUP_ORDER = ["Mission", "Radiator and thermal", "Environment",
                "Power system", "Debris and collisions", "Astronomy",
-               "Terrestrial and cost", "Numerical settings"]
+               "Terrestrial and cost", "Re-entry and atmosphere",
+               "Numerical settings"]
 
 
 def _param(default, units, description, source="Not yet sourced",
@@ -378,7 +379,9 @@ class Assumptions:
         0.40, "kg/kg", "Aluminum oxide nanoparticles produced per kg of "
         "aluminum burned up on re-entry",
         "Derived: a 250 kg satellite with 30% aluminum (75 kg) makes about "
-        "30 kg of aluminum oxide [R39]",
+        "30 kg of aluminum oxide, and 912 t of aluminum a year gives 360 t "
+        "of oxide, both 0.4 [R39]. Full conversion would give 1.89; why the "
+        "study's value is lower is not stated in the summaries I could read",
         min_value=0.0, max_value=1.9, group="Terrestrial and cost")
     ground_pue: float = _param(
         1.2, "-", "Power usage effectiveness of the ground data center "
@@ -423,6 +426,68 @@ class Assumptions:
         "Suncatcher analysis, as summarized in [R47] (secondary)",
         min_value=0.0, group="Terrestrial and cost")
 
+    # --- Re-entry and atmosphere ------------------------------------------
+    alumina_particle_diameter_nm: float = _param(
+        50.0, "nm", "Typical diameter of the aluminum oxide particles formed "
+        "on re-entry",
+        "Author's placeholder inside the 1 to 100 nm range of the re-entry "
+        "study [R39]. Re-entry metals measured in the stratosphere sit in "
+        "particles larger than about 120 nm, probably after clumping or "
+        "joining sulfate droplets [R53]. Size is the largest single "
+        "unknown in the surface-area estimate",
+        positive=True, min_value=1.0, max_value=2000.0,
+        group="Re-entry and atmosphere")
+    alumina_density_kg_m3: float = _param(
+        3950.0, "kg/m³", "Density of the aluminum oxide particles",
+        "Author's assumption; UNVERIFIED. Bulk alpha-alumina is about 3,950 "
+        "kg/m³ (a standard materials value not checked here); amorphous and "
+        "gamma forms are lighter, which would raise the surface area per kg",
+        positive=True, min_value=1500.0, max_value=4000.0,
+        group="Re-entry and atmosphere")
+    alumina_fraction_reaching_layer: float = _param(
+        1.0, "-", "Fraction of the aluminum oxide that ends up in the "
+        "stratospheric aerosol layer",
+        "Author's placeholder; UNVERIFIED. 1.0 is an upper bound. The "
+        "particles form at 50 to 85 km and may take up to 30 years to drift "
+        "down [R39], although a model finds accumulation near the poles "
+        "within months to two years [R50]",
+        min_value=0.0, max_value=1.0, group="Re-entry and atmosphere")
+    alumina_residence_years: float = _param(
+        2.0, "years", "How long particles stay in the aerosol layer before "
+        "falling out or being removed",
+        "Author's placeholder; UNVERIFIED. An MIT thesis finds 1 to 2 years "
+        "[R49]; the re-entry ozone study implies far longer persistence "
+        "[R39]. Particle clumping and sinking are not modeled",
+        positive=True, min_value=0.1, max_value=50.0,
+        group="Re-entry and atmosphere")
+    aerosol_layer_bottom_km: float = _param(
+        15.0, "km", "Bottom of the layer where re-entry aerosol accumulates",
+        "Re-entry aerosol is modeled to accumulate at about 15 to 30 km "
+        "poleward of 40° [R53]",
+        positive=True, max_value=50.0, group="Re-entry and atmosphere")
+    aerosol_layer_top_km: float = _param(
+        30.0, "km", "Top of the layer where re-entry aerosol accumulates",
+        "Same as the bottom of the layer [R53]",
+        positive=True, max_value=60.0, group="Re-entry and atmosphere")
+    aerosol_zone_min_latitude_deg: float = _param(
+        40.0, "deg", "Latitude poleward of which (both hemispheres) the "
+        "aerosol is assumed to accumulate",
+        "Aircraft measurements and modeling put re-entry aerosol poleward of "
+        "about 40° [R53]; a modeling study has it building up near both "
+        "poles [R50]",
+        min_value=0.0, max_value=89.0, group="Re-entry and atmosphere")
+    background_aerosol_sad_um2_cm3: float = _param(
+        0.75, "µm²/cm³", "Surface area of the natural stratospheric aerosol "
+        "(mostly sulfuric acid droplets) per volume of air, in quiet "
+        "conditions",
+        "Derived by the author from the quiet-period size distribution in "
+        "[R56] (5 to 10 particles per cm³, median radius 0.07 µm, spread "
+        "1.6 to 1.8), which gives about 0.5 to 1.2 µm²/cm³. The satellite "
+        "retrieval of this quantity is uncertain by at least a factor of 2 "
+        "[R57]",
+        positive=True, min_value=0.01, max_value=100.0,
+        group="Re-entry and atmosphere")
+
     # --- Numerical settings (not physical assumptions) --------------------
     steps: int = _param(
         720, "-", "Time steps per orbit", "Numerical setting",
@@ -448,6 +513,9 @@ class Assumptions:
             if hi is not None and value > hi:
                 raise ValueError(f"{f.name} must be at most {hi} "
                                  f"(got {value}).")
+        if self.aerosol_layer_top_km <= self.aerosol_layer_bottom_km:
+            raise ValueError("aerosol_layer_top_km must be above "
+                             "aerosol_layer_bottom_km.")
         if self.radiator_design_temp_c < -100.0:
             raise ValueError(
                 "t_junction_limit_c minus dt_junction_to_rad_k gives a "
@@ -695,11 +763,17 @@ REFERENCES = {
             "https://www.researchsquare.com/article/rs-11648857/v1"),
     "R39": ("Ferreira et al. 2024, Potential ozone depletion from satellite "
             "demise during atmospheric reentry in the era of "
-            "mega-constellations, Geophysical Research Letters: a 250 kg "
-            "satellite with 30% aluminum makes about 30 kg of aluminum "
-            "oxide nanoparticles; 17 t in 2022; about 360 t per year for "
-            "planned constellations, 646% above natural levels; particles "
-            "can take up to 30 years to drift down to the stratosphere.",
+            "mega-constellations, Geophysical Research Letters (atomic-scale "
+            "molecular dynamics study of aluminum oxidation). As summarized "
+            "in the abstract and the AGU press release (I could not read the "
+            "methods): a 250 kg satellite with 30% aluminum makes about 30 kg "
+            "of aluminum oxide nanoparticles, 1 to 100 nm across, mostly "
+            "formed at 50 to 85 km; 17 t in 2022 (29.5% above natural "
+            "aluminum); about 360 t per year for planned constellations from "
+            "about 912 t of aluminum, 646% above natural levels; particles "
+            "can take up to 30 years to reach the stratosphere. Oxides are "
+            "described as known catalysts of chlorine activation. No error "
+            "ranges are given.",
             "https://news.agu.org/press-release/satellite-megaconstellations-burn-deplete-ozone/"),
     "R40": ("IEA, Energy and AI (2025): data centers used about 415 TWh of "
             "electricity in 2024 (1.5% of the world's), projected to reach "
@@ -754,6 +828,81 @@ REFERENCES = {
             "larger per re-entry than aviation per flight; more work is "
             "needed.",
             "https://dspace.mit.edu/entities/publication/3c7e75be-ab83-4f22-8e80-ed932d14218e"),
+    "R50": ("Maloney, Portmann, Ross and Rosenlof, EGU General Assembly "
+            "2025 abstract EGU25-3866 (NOAA and CIRES): a climate model with "
+            "10 Gg (10,000 t) per year of aluminum oxide at 60 to 70 km. It "
+            "accumulates near both poles over months to two years. "
+            "Temperature anomalies up to 1.5 K in the high-latitude "
+            "stratosphere are attributed to anomalous longwave cooling near "
+            "the stratopause, and the polar vortex changes by up to 10%. The "
+            "abstract reports no ozone results and says interactions between "
+            "the metallic aerosol and stratospheric chemistry are not "
+            "included.",
+            "https://meetingorganizer.copernicus.org/EGU25/EGU25-3866.html"),
+    "R51": ("Kapoor, Upadhyay, Mishra, Chakrabarty and coauthors 2025, "
+            "arXiv:2509.24246: lab measurements of alumina aerosol (median "
+            "diameter 200 to 500 nm) find it absorbs sunlight through "
+            "crystal defects (imaginary refractive index 1.4e-4 to 1.2e-3 at "
+            "375 to 1047 nm), far above earlier assumptions. This absorption "
+            "is a warming: a few hundred mW/m2 of shortwave forcing at "
+            "geoengineering-scale loads, offsetting up to 10% of the "
+            "cooling those injections were meant to give. "
+            "No temperature, wind or ozone modeling; the particles are not "
+            "re-entry nanoparticles.",
+            "https://arxiv.org/html/2509.24246v1"),
+    "R52": ("Zhang, Kapoor, Upadhyay and Chakrabarty, EGUsphere preprint "
+            "egusphere-2026-3947 (not peer reviewed): a purely scattering "
+            "alumina layer at 18 to 23 km can give positive shortwave "
+            "forcing over bright surfaces at high sun; the daily mean is "
+            "positive only above a surface albedo of about 0.8. Offline, "
+            "instantaneous; the authors call the values trends, not "
+            "predictions.",
+            "https://egusphere.copernicus.org/preprints/2026/egusphere-2026-3947/egusphere-2026-3947.pdf"),
+    "R53": ("Murphy et al. 2023, Metals from spacecraft reentry in "
+            "stratospheric aerosol particles, PNAS: aircraft measurements "
+            "find about 10% (±7%) of sulfuric acid particles larger than "
+            "about 120 nm contain re-entry metals, including aluminum; "
+            "re-entry may ablate about 210 t per year of aluminum versus "
+            "about 20 t from meteoroids; accumulation modeled at 15 to 30 km "
+            "poleward of 40°. Effects on chemistry are unknown.",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC10614211/"),
+    "R54": ("Molina et al. 1997, laboratory study of ClONO2 + HCl on "
+            "alumina (copy read: a report version): reaction probability "
+            "about 0.007 to 0.01, roughly one tenth of that on ice, not "
+            "sensitive to added water vapor; the authors expect alumina to "
+            "matter more at mid-latitudes, where ice does not form, and say "
+            "rocket alumina's ozone depletion potential could be "
+            "significantly larger than from chlorine emissions alone. Only "
+            "this one reaction was studied.",
+            "https://www.globalsecurity.org/space/library/report/enviro/Molina.pdf"),
+    "R55": ("WMO and UNEP, Scientific Assessment of Ozone Depletion 2022, "
+            "Executive Summary (NOAA CSL copy): ozone expected to return to "
+            "1980 values about 2066 in the Antarctic, about 2045 in the "
+            "Arctic, and for one mid-range scenario about 2035 (northern) "
+            "and 2045 (southern) mid-latitudes; chlorine from controlled "
+            "substances is declining; rocket launches are listed as a "
+            "concern with no quantified effect.",
+            "https://csl.noaa.gov/assessments/ozone/2022/executivesummary/"),
+    "R56": ("SPARC Assessment of Stratospheric Aerosol Properties (2006): "
+            "quiet-period stratospheric aerosol size distribution, lognormal "
+            "with 5 to 10 particles per cm3, median radius 0.07 µm and "
+            "spread 1.6 to 1.8.",
+            "https://www.atmosp.physics.utoronto.ca/SPARC/ASAP%20V3c1.pdf"),
+    "R57": ("NASA, SAGE II measurements of stratospheric aerosol "
+            "properties at non-volcanic levels: during background periods "
+            "the satellite surface-area product has an uncertainty of at "
+            "least a factor of 2.",
+            "https://espo.nasa.gov/atom/node/51528"),
+    "R58": ("IPCC AR6 Working Group I, Annex III (tables of effective "
+            "radiative forcing, 2019 relative to 1750): carbon dioxide "
+            "2.16 W/m2; total anthropogenic 2.72 W/m2 (Chapter 7).",
+            "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexIII.pdf"),
+    "R59": ("Cohen, Pincus and Polvani, Nature Geoscience 2026, as reported "
+            "by Columbia's Lamont-Doherty Earth Observatory: in the "
+            "stratosphere CO2 acts as a radiator, so more CO2 cools it; a "
+            "colder stratosphere emits less infrared to space, which "
+            "strengthens warming below.",
+            "https://lamont.columbia.edu/news/new-study-explains-how-carbon-dioxide-cools-upper-atmosphere-and-warms-earth-below"),
     "R29": ("pymsis: Python interface to the NRLMSIS 2.x empirical "
             "atmosphere model, used to generate the density table in "
             "src/starmind/data (see scripts/make_density_table.py).",
