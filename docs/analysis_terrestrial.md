@@ -47,7 +47,7 @@ When satellites burn up, their aluminum forms aluminum oxide nanoparticles in th
 | Compared with all other planned constellations [R39] | **156 times** |
 | Compared with the natural level (about 48 t a year, derived from [R39]) | **about 1,160 times** |
 
-The aluminum fraction matters: at 15% the figure is about 28,000 tonnes a year, at 40% about 74,700. What these particles do is unsettled. Atmospheric chemistry work finds a risk to ozone recovery [R39], while an MIT thesis modeling 13,900 re-entries a year by 2040 finds a modest radiative effect with a 1 to 2 year persistence, though larger per re-entry than aviation per flight [R49]. The AI1 case is about 14 times more re-entries per year, each about 9 times heavier than the 250 kg satellite in the first study. That is far outside what either study examined, so the effect is unknown, not assumed large or small.
+The aluminum fraction matters: at 15% the figure is about 28,000 tonnes a year, at 40% about 74,700. What these particles do is unsettled. Atmospheric chemistry work finds a risk to ozone recovery [R39], while an MIT thesis modeling 13,900 re-entries a year by 2040 finds a modest radiative effect with a 1 to 2 year persistence, though larger per re-entry than aviation per flight [R49]. For the chemistry, the sign of the temperature effect and a scale check on particle surface area, see [`analysis_reentry.md`](analysis_reentry.md). The AI1 case is about 14 times more re-entries per year, each about 9 times heavier than the 250 kg satellite in the first study. That is far outside what either study examined, so the effect is unknown, not assumed large or small.
 
 ### 3. Carbon: space versus ground
 

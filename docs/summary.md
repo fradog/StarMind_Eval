@@ -129,12 +129,14 @@ Brightness is scaled by area from measured Starlink satellites [R31][R32], so it
 | Launches per year to keep the constellation up | 5,556 |
 | Launch CO2 per year | 15.7 Mt |
 | Aluminum oxide from re-entry per year | 56,000 tonnes |
+| Re-entry particle surface versus natural aerosol (50 nm, 2 years) | 1.65 times |
+| Particle diameter at which the two are equal | 82 nm |
 | Ground carbon versus space (launch only) | 50 times |
 | Grid intensity where ground matches space | 8.5 g |
 | Space cost versus ground | 2.4 times |
 | Satellite life where costs match | 12 years |
 
-The 8.5 g figure is grams of CO2 per kWh. Only launch CO2 is counted on the space side; soot, stratospheric water vapor and re-entry effects are not quantified [R36][R39], so the 50-times advantage is an upper bound on the carbon case, not a settled result. On cost, even free launch would leave space about 1.1 times the ground option.
+The re-entry surface figure compares the area of the alumina particles (50 nm, kept for 2 years) with the natural stratospheric aerosol in the polar layer at 15 to 30 km. It is an upper bound on the surface, not a prediction of ozone loss; the chemistry, particle size and even the sign of the temperature effect are unsettled (see `docs/analysis_reentry.md`). The 8.5 g figure is grams of CO2 per kWh. Only launch CO2 is counted on the space side; soot, stratospheric water vapor and re-entry effects are not quantified [R36][R39], so the 50-times advantage is an upper bound on the carbon case, not a settled result. On cost, even free launch would leave space about 1.1 times the ground option.
 
 ## Themes that cut across the analyses
 
@@ -153,6 +155,7 @@ The 8.5 g figure is grams of CO2 per kWh. Only launch CO2 is counted on the spac
 | Debris counts | Low to medium | Hangs on the failure rate and on how dead satellites tumble |
 | Astronomy brightness | Low to medium | Scaled from other satellites by area; AI1 finish unpublished |
 | Carbon and cost | Low | Starship price, AI1 build cost and soot effects are unpublished or placeholders |
+| Re-entry alumina and ozone | Very low | Particle size, oxide yield and the chemistry on real particles are unresolved; several sources were read only as abstracts |
 
 ## What would most improve this work
 
@@ -175,4 +178,5 @@ These are first-pass models with no peer review. They use simplified geometry, a
 | What happens to dead satellites? | `docs/analysis_debris.md` | `python -m starmind.debris` |
 | What would astronomers see? | `docs/analysis_astronomy.md` | `python -m starmind.astronomy` |
 | Space versus ground? | `docs/analysis_terrestrial.md` | `python -m starmind.terrestrial` |
+| What does re-entry alumina do to temperature and ozone? | `docs/analysis_reentry.md` | `python -m starmind.reentry` |
 | Reprint every headline number | this page | `python -m starmind.summary` |
