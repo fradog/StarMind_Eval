@@ -19,6 +19,8 @@ from starmind.power import (
     battery_nameplate_wh,
     battery_usable_wh,
     beta_over_year_deg,
+    days_at_or_above_beta,
+    eclipse_free_beta_deg,
     eclipse_s,
     main,
     make_figures,
@@ -249,3 +251,35 @@ def test_figures_are_created(tmp_path):
     assert len(paths) == 2
     for path in paths:
         assert path.exists() and path.stat().st_size > 10_000
+
+
+def test_eclipse_free_beta_matches_the_shadow_geometry():
+    """At beta equal to the Earth's angular radius the eclipse just vanishes."""
+    limit = eclipse_free_beta_deg(575)
+    assert limit == pytest.approx(66.52, abs=0.01)
+    assert eclipse_s(575, limit - 0.5) > 0.0
+    assert eclipse_s(575, limit + 0.5) == 0.0
+
+
+def test_days_at_or_above_beta_counts_the_year():
+    assert days_at_or_above_beta(575, 6.0, 0.0) == 365
+    assert days_at_or_above_beta(575, 6.0, 91.0) == 0
+    # The days below the eclipse-free angle are exactly the eclipse days.
+    sunlit = days_at_or_above_beta(575, 6.0, eclipse_free_beta_deg(575))
+    assert 365 - sunlit == 97
+
+
+def test_time_near_ninety_degrees_is_short_and_nested():
+    d85 = days_at_or_above_beta(575, 6.0, 85.0)
+    d88 = days_at_or_above_beta(575, 6.0, 88.0)
+    d89 = days_at_or_above_beta(575, 6.0, 89.0)
+    assert d85 == 54 and d88 == 20 and d89 == 12
+    assert d85 > d88 > d89
+
+
+def test_dawn_dusk_beta_peak_falls_off_quickly_with_local_time_error():
+    """Beta reaches about 90 only when the node time is exactly dawn-dusk, but
+    the eclipse season barely changes for small errors."""
+    assert beta_over_year_deg(575, 6.0).max() > 89.5
+    assert beta_over_year_deg(575, 6.5).max() < 84
+    assert beta_over_year_deg(575, 5.5).max() == pytest.approx(beta_over_year_deg(575, 6.5).max(), abs=0.01)
