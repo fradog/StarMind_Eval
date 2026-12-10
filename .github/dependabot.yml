@@ -1,0 +1,17 @@
+# Dependabot checks weekly for newer versions of the tools this project uses
+# and opens a pull request for each. The tests run on those pull requests
+# automatically, so a green check means the update is safe to merge.
+version: 2
+updates:
+  # The actions used in .github/workflows (checkout, setup-python, ...)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # The Python packages listed in pyproject.toml and requirements.txt
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
