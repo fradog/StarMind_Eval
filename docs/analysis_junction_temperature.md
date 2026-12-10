@@ -17,18 +17,18 @@ junction temperature = radiator temperature + drop (cold plate, coolant loop)
 margin               = junction limit - junction temperature
 ```
 
-All results are the **worst case over beta angles of 0°, 30°, 60° and 85°**, with the radiator held edge-on to the Sun (as SpaceX describes [R3]) unless stated otherwise. Inputs are the defaults in [`assumptions.md`](assumptions.md): emissivity 0.90, junction limit 95 °C, drop 30 K, 600 km.
+All results are the **worst case over beta angles of 0°, 30°, 60°, 85° and 90°**, with the radiator held edge-on to the Sun (as SpaceX describes [R3]) unless stated otherwise. Inputs are the defaults in [`assumptions.md`](assumptions.md): emissivity 0.90, junction limit 95 °C, drop 30 K, 575 km.
 
 ## Results
 
 | Scenario | Radiator temp | Junction temp | Margin vs 95 °C | Largest tolerable drop | Radiator area that would just work |
 |---|---|---|---|---|---|
-| **Average 175 kW**, sun-tracking | 57.9 °C | 87.9 °C | **+7.1 K** | 37.1 K | 146 m² |
-| **Peak 250 kW sustained**, sun-tracking | 85.9 °C | 115.9 °C | **-20.9 K** | 9.1 K | 208 m² |
-| Peak 250 kW sustained, fixed (not tracking) | 94.3 °C | 124.3 °C | -29.3 K | 0.7 K | 242 m² |
-| Peak, fixed, end-of-life coating (α = 0.30) | 103.6 °C | 133.6 °C | -38.6 K | -8.6 K | 301 m² |
+| **Average 175 kW**, sun-tracking | 58.1 °C | 88.1 °C | **+6.9 K** | 36.9 K | 146 m² |
+| **Peak 250 kW sustained**, sun-tracking | 86.0 °C | 116.0 °C | **-21.0 K** | 9.0 K | 209 m² |
+| Peak 250 kW sustained, fixed (not tracking) | 94.4 °C | 124.4 °C | -29.4 K | 0.6 K | 242 m² |
+| Peak, fixed, end-of-life coating (α = 0.30) | 103.7 °C | 133.7 °C | -38.7 K | -8.7 K | 301 m² |
 
-For comparison, the superseded June 2026 design (150 kW peak, 110 m²) gave a peak-case radiator of 74.7 °C, a margin of -9.7 K and a required area of 125 m².
+For comparison, the superseded June 2026 design (150 kW peak, 110 m²) gave a peak-case radiator of 74.8 °C, a margin of -9.8 K and a required area of 125 m² (at the same 575 km).
 
 ### Main findings
 
@@ -40,11 +40,11 @@ For a *sustained* peak to work, **any one** of these would be enough, taken on i
 
 | Change | Needed | Model assumes |
 |---|---|---|
-| Smaller junction-to-radiator drop | 9.1 K or less | 30 K |
-| Chips rated for a hotter junction | 115.9 °C or more | 95 °C |
-| Larger radiator | 208 m² or more (+30%) | 160 m² |
+| Smaller junction-to-radiator drop | 9.0 K or less | 30 K |
+| Chips rated for a hotter junction | 116.0 °C or more | 95 °C |
+| Larger radiator | 209 m² or more (+31%) | 160 m² |
 | Lower sustained heat load | 192 kW or less (-23%) | 250 kW |
-| Better emissivity | **Not possible**: even a perfect 1.00 tolerates only 17.8 K | 0.90 |
+| Better emissivity | **Not possible**: even a perfect 1.00 tolerates only 17.7 K | 0.90 |
 
 **The radiator surface cannot fix the sustained peak on its own.** The realistic reading is that the peak is brief, or that the cooling loop and chips are designed to run far hotter than the placeholder assumptions here.
 
@@ -62,7 +62,7 @@ Margin for the sustained peak under different assumed junction limits:
 
 | Assumed limit | 85 °C | 90 °C | 95 °C | 100 °C | 105 °C |
 |---|---|---|---|---|---|
-| Margin | -30.9 K | -25.9 K | -20.9 K | -15.9 K | -10.9 K |
+| Margin | -31.0 K | -26.0 K | -21.0 K | -16.0 K | -11.0 K |
 
 The sustained-peak conclusion does not flip for any plausible limit; it would take about **116 °C**. I found no official figure for the Rubin GPUs (reference [R13] is only a proxy), so the junction limit still matters most for the *average* case, where it has a 7 K margin.
 

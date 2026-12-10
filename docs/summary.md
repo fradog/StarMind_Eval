@@ -14,14 +14,60 @@ The design is not obviously impossible, but each of the five analyses finds a pl
 
 No single finding is fatal on its own. Together they say that **a five-year satellite life and a 1,000,000-satellite fleet drive almost everything**, and that the open questions are mostly about numbers SpaceX has not published.
 
+## The orbit setup in each analysis
+
+The analyses do not all describe the orbit the same way, which can be confusing. `thermal.py` and `sensitivity.py` take a **beta angle** directly. The other modules start from an **altitude and inclination**, and the beta angle follows from them. This section shows how the pieces fit together.
+
+**Beta angle** is the angle between the Sun direction and the orbit plane. Beta 0° means the Sun lies in the orbit plane (the longest eclipses). Beta near 90° means the Sun is nearly perpendicular to the plane, so the satellite stays in sunlight. Beta depends on the inclination, the time of year and, for sun-synchronous orbits, the local time of the ascending node (LTAN).
+
+**The default orbit.** 575 km altitude, sun-synchronous, inclination 97.7°, LTAN 06:00 (a "dawn-dusk" orbit), period 96.0 minutes. This matches the FCC's 565-585 km sun-synchronous shell [R26]. Because the orbit rides along the day-night boundary, beta stays between 59° and 90° all year.
+
+| Analysis | Altitude | Inclination | Beta angle | Notes |
+|---|---|---|---|---|
+| Thermal and junction temperature | 575 km | Not needed (beta is the input) | Sweeps 0°, 30°, 60°, 85° and 90°; reports the worst | Beta 0° is the worst case at 86.0 °C radiator temperature, but the dawn-dusk orbit never reaches it (see below) |
+| Power | 575 km | 97.7° (sun-synchronous, computed) | 59° to 90° over the year | Eclipse on 97 days a year, up to 21.1 minutes |
+| Debris | Middle of each of the six FCC shells (559 to 984.5 km) | Each shell's own (29°, 97.7°, 30°, 97.2°, 30°, 99.4°) | Not used | Satellites split equally, 166,667 per shell |
+| Astronomy | Overhead brightness at 575 km; sky counts over the six shells | Each shell's own | Not used; sun-synchronous planes at LTAN 06:00 | Observer at latitude -30.24° |
+| Terrestrial | Not used | Not used | Not used | Everything is per kilowatt, from satellite mass and launch counts |
+
+**How the thermal beta values map onto the real orbit.** The thermal sweep includes beta 0° and 30°, which the 575 km dawn-dusk orbit never has. Those angles apply to the **inclined shells** (29° and 30°, the first, third and fifth of the six FCC shells), where beta can reach roughly 52° to 53° (the inclination plus the Sun's 23.4° maximum tilt), and to any orbit whose LTAN is not near dawn or dusk. Restricting the thermal sweep to the angles the default orbit actually sees (60°, 85° and 90°) changes the margin at the peak from -21.0 K to -20.3 K, and the conclusion does not change. The radiator temperature depends only weakly on beta: 86.0 °C at 0°, 84.7 °C at 85° and 84.5 °C at 90°.
+
+**Eclipse lengths at 575 km** (for reading the thermal and power analyses together): about 35.5 minutes per orbit at beta 0°, 33.4 at 30°, 19.8 at 60° and none at 85°. The 21.1-minute longest eclipse in the power analysis is the 59° beta end of the year.
+
+### How much of the year is spent near 90°?
+
+Beta reaches 90° only twice a year, at the two moments the Sun's declination passes the value that puts it exactly perpendicular to the orbit plane, so "time at 90°" is really "time close to 90°". For the default dawn-dusk orbit:
+
+| Beta at or above | Days a year |
+|---|---|
+| 66.5° (no eclipse at 575 km) | 268 days (73%) |
+| 85° | 54 days |
+| 88° | 20 days |
+| 89° | 12 days |
+
+The remaining 97 days are eclipse days, with beta between 59° and 66.5°.
+
+Two cautions. First, the beta curve comes from a simple sine model of the Sun's declination, which ignores the equation of time and Earth's orbital eccentricity, so the counts near 90° could shift by days. Second, high beta matters less than it looks: radiator temperature differs by only about 0.2 K between beta 85° and 90°, and what changes the design is crossing 66.5°, where eclipses begin. Time near 90° is a curiosity; time below 66.5° is what sizes the battery and array.
+
+### Is the aim to maximize sun exposure?
+
+For the three sun-synchronous shells, plausibly yes. The sources I have say a dawn-dusk orbit keeps the Sun angle high [R19], and those shells' inclinations (97.7°, 97.2° and 99.4°) are the ones that make sun-synchronous dawn-dusk possible. But I could not find a SpaceX statement of the actual node time or the reason for choosing these shells, and the 06:00 node time used here is an assumption. Three limits apply:
+
+1. **Half the shells are not sun-synchronous.** The three inclined shells (26-32° and 30°) have no dawn-dusk option. Their orbits spend about 35 minutes of each 96-minute orbit in shadow when beta is near 0°, and beta swings between 0° and roughly 53° through the year.
+2. **Sun exposure is not maximized even in the dawn-dusk shells.** Beta stays above 66.5° only 73% of the year at 575 km, so these satellites are in shadow on 97 days a year. The array margin on the worst eclipse day is 0.80x, so the sizing looks as if eclipses were not planned for.
+3. **The result is robust to small node-time errors.** If the node time slips by 15 minutes, the maximum beta falls from about 90° to about 86° and the eclipse season grows from 97 to 99 days. At half an hour off, the maximum beta is about 83° and eclipse days rise to 105. The dawn-dusk benefit does not need an exact node time. Moving the node time by 2 hours or more changes the picture completely (eclipses every day).
+
 ## Headline numbers
 
 ### Thermal (`docs/analysis_junction_temperature.md`)
+
+*Orbit: 575 km, beta swept over 0°, 30°, 60°, 85° and 90°.*
 
 | Result | Value |
 |---|---|
 | Margin at the average load | +6.9 K |
 | Margin if the peak were sustained | -21.0 K |
+| Margin at the peak using only beta angles the dawn-dusk orbit reaches | -20.3 K |
 | Radiator area a sustained peak needs (160 m² published) | 209 m² |
 | How long the peak can last | about 3 minutes |
 
@@ -29,8 +75,16 @@ A sustained 250 kW would need about 31% more radiator, or chips that tolerate 11
 
 ### Power (`docs/analysis_power.md`)
 
+*Orbit: 575 km, sun-synchronous at 97.7°, LTAN 06:00, beta 59° to 90°.*
+
 | Result | Value |
 |---|---|
+| Sun-synchronous inclination at the default altitude | 97.7° |
+| Orbital period | 96.0 minutes |
+| Beta angle range over the year | 59° to 90° |
+| Days a year with beta at or above 85 degrees | 54 days |
+| Days a year with beta at or above 89 degrees | 12 days |
+| Eclipse-free days per year | 268 days |
 | Eclipse days per year | 97 days |
 | Longest eclipse | 21.1 minutes |
 | Array margin on the worst eclipse day after 5 years | 0.80x |
@@ -40,6 +94,8 @@ A sustained 250 kW would need about 31% more radiator, or chips that tolerate 11
 A dawn-dusk orbit is eclipse-free only when the sun is high enough above the orbit plane. For about a quarter of the year it is not. On the worst day the 210 kW array (183 kW after five years) can carry only about 139 kW of load. Fixes exist (a bigger array, throttling compute in eclipse, a higher orbit), but the array and battery already use 95% of the published mass budget.
 
 ### Debris (`docs/analysis_debris.md`)
+
+*Orbits: the six FCC shells at their mid-altitudes and inclinations; 166,667 satellites each.*
 
 | Result | Value |
 |---|---|
@@ -52,6 +108,8 @@ The lowest shells meet the five-year disposal rule only if a dead satellite tumb
 
 ### Astronomy (`docs/analysis_astronomy.md`)
 
+*Orbits: overhead brightness at 575 km; sky counts over all six shells, sun-synchronous planes at LTAN 06:00.*
+
 | Result | Value |
 |---|---|
 | Brightness of one satellite overhead (magnitude) | 3.7 |
@@ -62,6 +120,8 @@ The lowest shells meet the five-year disposal rule only if a dead satellite tumb
 Brightness is scaled by area from measured Starlink satellites [R31][R32], so it is the least certain part of this analysis: AI1's actual surface finish is unpublished. Site latitude matters; the same sky model gives about 16,900 at Hawaii, 15,900 at Arizona and 13,200 over central Europe.
 
 ### Terrestrial (`docs/analysis_terrestrial.md`)
+
+*Orbit: not used. Everything is per kilowatt, from satellite mass and launch counts.*
 
 | Result | Value |
 |---|---|
