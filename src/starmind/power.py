@@ -93,6 +93,20 @@ def beta_over_year_deg(altitude_km, ltan_hours, days=365):
 # ---------------------------------------------------------------------------
 # Array and battery building blocks
 # ---------------------------------------------------------------------------
+def eclipse_free_beta_deg(altitude_km):
+    """Beta angle above which the satellite never enters Earth's shadow.
+
+    The shadow is a cylinder of Earth's radius, so an orbit stays sunlit when
+    the Sun is far enough above the orbit plane: sin(beta) > R / (R + h).
+    """
+    return math.degrees(math.asin(R_EARTH_M / (R_EARTH_M + altitude_km * 1e3)))
+
+
+def days_at_or_above_beta(altitude_km, ltan_hours, threshold_deg, days=365):
+    """Number of days in a year with beta angle at or above a threshold."""
+    return int(np.sum(beta_over_year_deg(altitude_km, ltan_hours, days) >= threshold_deg))
+
+
 def array_area_m2(a):
     """Array area implied by the rated output and the specific power."""
     return a.array_rated_w / a.array_specific_power_w_m2

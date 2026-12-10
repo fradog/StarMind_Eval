@@ -33,7 +33,7 @@ from starmind.thermal import run_orbital_thermal_sim
 
 # Beta angles checked when looking for the worst case. A sun-synchronous orbit
 # sweeps through a range of beta angles over the year.
-DEFAULT_BETAS = (0.0, 30.0, 60.0, 85.0)
+DEFAULT_BETAS = (0.0, 30.0, 60.0, 85.0, 90.0)
 
 
 # ---------------------------------------------------------------------------

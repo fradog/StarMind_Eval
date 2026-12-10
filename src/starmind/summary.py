@@ -43,8 +43,23 @@ def headline_numbers(a=None):
     add("Thermal", "peak_minutes", "How long the peak can last",
         f"about {sensitivity.peak_duration_limit_min(a):.0f} minutes")
 
+    realistic = sensitivity.junction_margin_k(a, betas=(60.0, 85.0, 90.0))
+    add("Thermal", "dawn_dusk_margin", "Margin at the peak using only beta angles the dawn-dusk orbit reaches",
+        f"{realistic:+.1f} K")
+
     # --- Power ------------------------------------------------------------
     p = power.analyze(a)
+    add("Power", "inclination", "Sun-synchronous inclination at the default altitude",
+        f"{p.inclination_deg:.1f}°")
+    add("Power", "period", "Orbital period", f"{p.period_min:.1f} minutes")
+    add("Power", "beta_range", "Beta angle range over the year",
+        f"{p.beta_min_deg:.0f}° to {p.beta_max_deg:.0f}°")
+    add("Power", "days_85", "Days a year with beta at or above 85 degrees",
+        f"{power.days_at_or_above_beta(a.altitude_km, a.ltan_hours, 85.0)} days")
+    add("Power", "days_89", "Days a year with beta at or above 89 degrees",
+        f"{power.days_at_or_above_beta(a.altitude_km, a.ltan_hours, 89.0)} days")
+    free = power.days_at_or_above_beta(a.altitude_km, a.ltan_hours, power.eclipse_free_beta_deg(a.altitude_km))
+    add("Power", "free_days", "Eclipse-free days per year", f"{free} days")
     add("Power", "eclipse_days", "Eclipse days per year", f"{p.eclipse_days_per_year} days")
     add("Power", "eclipse_max", "Longest eclipse", f"{p.eclipse_max_min:.1f} minutes")
     add("Power", "array_margin", "Array margin on the worst eclipse day after 5 years",
