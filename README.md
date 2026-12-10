@@ -41,6 +41,8 @@ This project looks at three groups of questions.
 | `config/june_2026_design.json` | The superseded June 2026 AI1 design (150/120 kW, 110 m²), for comparison. |
 | `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
+| `src/starmind/reentry.py` | Re-entry aerosol scale check: how much particle surface the burned-up satellites add compared with natural stratospheric aerosol. |
+| `docs/analysis_reentry.md` | Re-entry chemistry (temperature and ozone), what is observed versus modeled versus assumed, and the scale check. |
 | `src/starmind/terrestrial.py` | Launch and re-entry footprint, and the space-versus-ground carbon and cost comparison. |
 | `docs/analysis_terrestrial.md` | Written findings and figures from that comparison. |
 | `src/starmind/astronomy.py` | Astronomy impact: satellite brightness, sky counts and streaks per exposure. |
@@ -119,6 +121,9 @@ python -m starmind.astronomy --plot
 # Launch/re-entry footprint and space-versus-ground carbon and cost
 python -m starmind.terrestrial --plot
 
+# Re-entry aerosol: surface area added versus natural stratospheric aerosol
+python -m starmind.reentry --plot
+
 # Print every headline number used in docs/summary.md
 python -m starmind.summary
 ```
@@ -161,6 +166,7 @@ SpaceX revised the AI1 design between June and October 2026, and press coverage 
 - [x] Debris, collision and decay analysis (see `docs/analysis_debris.md`)
 - [x] Astronomy impact: brightness and sky counts (see `docs/analysis_astronomy.md`)
 - [x] Terrestrial impact analysis and ground data center comparison (see `docs/analysis_terrestrial.md`)
+- [x] Re-entry chemistry and aerosol scale check (see `docs/analysis_reentry.md`)
 - [x] Summary document tying the five analyses together (see `docs/summary.md`)
 
 ## A note on methods and AI assistance
