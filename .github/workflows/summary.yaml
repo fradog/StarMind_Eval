@@ -26,6 +26,7 @@ jobs:
           python -m starmind.thermal --beta 0 --no-plot   | tee out/reports/1_thermal.txt
           python -m starmind.sensitivity --plot --outdir out/figures | tee out/reports/2_junction_temperature.txt
           python -m starmind.power --plot --outdir out/figures       | tee out/reports/3_power.txt
+          python -m starmind.capacity --plot --outdir out/figures    | tee out/reports/3b_capacity.txt
           python -m starmind.debris --plot --outdir out/figures      | tee out/reports/4_debris.txt
           python -m starmind.astronomy --plot --outdir out/figures   | tee out/reports/5_astronomy.txt
           python -m starmind.terrestrial --plot --outdir out/figures | tee out/reports/6_terrestrial.txt
