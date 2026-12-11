@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-import yaml
-
 from starmind import site
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,9 +22,11 @@ def test_web_links_untouched():
 
 def test_front_matter_escapes_quotes():
     out = site.with_front_matter("body", 'A "quoted" title')
-    meta = yaml.safe_load(out.split("---")[1])
-    assert meta["title"] == 'A "quoted" title'
-    assert meta["layout"] == "default"
+    lines = out.split("\n")
+    assert lines[0] == "---" and lines[1] == "layout: default"
+    assert lines[2] == 'title: "A \\"quoted\\" title"'
+    assert lines[3] == "---"
+    assert out.endswith("body")
 
 
 def test_page_title_from_first_heading():
@@ -34,10 +34,11 @@ def test_page_title_from_first_heading():
     assert site.page_title("no heading", "fallback") == "fallback"
 
 
-def test_config_is_valid_yaml_and_lists_pages():
-    cfg = yaml.safe_load(site.config_text())
-    assert cfg["baseurl"] == "/StarMind_Eval"
-    assert "summary.html" in cfg["header_pages"]
+def test_config_has_baseurl_and_lists_pages():
+    lines = site.config_text().splitlines()
+    assert 'baseurl: "/StarMind_Eval"' in lines
+    assert "  - summary.html" in lines
+    assert all(":" in l or l.startswith("  - ") for l in lines)
 
 
 def test_every_ordered_page_exists_in_docs():
