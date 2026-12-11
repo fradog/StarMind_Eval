@@ -8,7 +8,7 @@ An independent, open evaluation of the technical challenges of the **StarMind** 
 
 ## Why this project exists
 
-The SpaceX StarMind concept fascinates me primarily because it is an attempt to use solar power for our terrestrial AI compute needs/desires as a means to both supply the needed power and reduce the Carbon Dioxide consequences of these activities here on Earth, which I believe is crucial to our planet's comfortable habitability. Many have attacked the concept without the benefit of even a first pass thermal analysis, citing rhetoric from various echo chambers. This effort is meant to apply critical thinking and gain an understanding of the technical challenges of the concept. I have used Claude AI to write most of the code here and guide me through a properly structured github effort. 
+[EDIT: 2-3 sentences in your own words. What is StarMind, and why do you want to evaluate it? For example: what claim or proposal prompted this, and what question are you trying to answer?]
 
 ## Scope
 
@@ -67,6 +67,9 @@ This project looks at three groups of questions.
 | `src/starmind/linkcheck.py` | The link checker behind `links.yaml` (`python -m starmind.linkcheck`). |
 | `.github/workflows/pages.yaml` | Publishes the documents and figures as a website (GitHub Pages) whenever they change on `main`. |
 | `src/starmind/site.py` | Stages `docs/` and `figures/` as a website, fixing links (`python -m starmind.site --out site_build`). |
+| `app/streamlit_app.py` | The interactive app: change any assumption and see the headline numbers move. Run locally with `streamlit run app/streamlit_app.py`. |
+| `app/requirements.txt` | What Streamlit Community Cloud installs for the app. |
+| `src/starmind/appmodel.py` | The logic behind the app, kept separate so it is tested without Streamlit. |
 | `pyproject.toml`, `requirements.txt` | Project setup and required libraries. |
 
 More modules and documents are planned (see *Roadmap*).
@@ -146,6 +149,15 @@ from starmind.thermal import run_orbital_thermal_sim
 result = run_orbital_thermal_sim(30, power_w=200e3, emissivity=0.85)
 print(result.area_worst_case_m2)
 ```
+
+## Try your own assumptions (interactive app)
+
+```bash
+pip install streamlit
+streamlit run app/streamlit_app.py
+```
+
+The sidebar has one box per assumption, built from the metadata in `assumptions.py`, with the source on hover. The page shows the headline numbers for your values next to the defaults, and can download your changes as a config file for `--config`.
 
 ## Running the tests
 
