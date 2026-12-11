@@ -68,6 +68,20 @@ def headline_numbers(a=None):
     add("Power", "mass_fraction", "Array plus battery share of the mass budget",
         f"{p.array_plus_battery_kg / p.allowed_mass_avg_kg:.0%}")
 
+    from starmind import capacity
+    fleet = capacity.fleet_summary(a)
+    add("Power", "capacity_factor", "Solar capacity factor of the whole constellation (start of life, equal shares)",
+        f"{fleet['capacity_factor']:.3f}")
+    add("Power", "capacity_factor_life", "Same, averaged over the design life",
+        f"{fleet['capacity_factor_life_average']:.3f}")
+    add("Power", "fleet_twh", "Solar energy generated per year", f"{fleet['total_energy_twh']:,.0f} TWh")
+    add("Power", "sso_supply", "Sun-synchronous shells: average array output versus load (start of life)",
+        f"{fleet['sso_supply_vs_load']:.2f} times")
+    add("Power", "inclined_supply", "Inclined shells: average array output versus load (start of life)",
+        f"{fleet['inclined_supply_vs_load']:.2f} times")
+    add("Power", "inclined_rated", "Rated array power an inclined-shell satellite needs to cover the load at end of life",
+        f"{fleet['inclined_rated_needed_w'] / 1e3:.0f} kW")
+
     # --- Debris -----------------------------------------------------------
     inventories = [debris.derelict_inventory(a, s) for s in debris.SHELLS]
     add("Debris", "dead_mass", "Dead-satellite mass after the license term",
