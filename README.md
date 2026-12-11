@@ -65,6 +65,8 @@ This project looks at three groups of questions.
 | `.github/workflows/links.yaml` | Weekly check that the web links in the sources still work; opens an issue if any page is gone. |
 | `.github/dependabot.yml` | Weekly check for newer versions of the actions and Python packages used; opens a pull request for each. |
 | `src/starmind/linkcheck.py` | The link checker behind `links.yaml` (`python -m starmind.linkcheck`). |
+| `.github/workflows/pages.yaml` | Publishes the documents and figures as a website (GitHub Pages) whenever they change on `main`. |
+| `src/starmind/site.py` | Stages `docs/` and `figures/` as a website, fixing links (`python -m starmind.site --out site_build`). |
 | `pyproject.toml`, `requirements.txt` | Project setup and required libraries. |
 
 More modules and documents are planned (see *Roadmap*).
