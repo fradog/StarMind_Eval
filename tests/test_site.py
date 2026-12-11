@@ -81,3 +81,9 @@ def test_broken_link_is_detected(tmp_path):
 
 def test_main_returns_zero_on_good_repo(tmp_path):
     assert site.main(["--root", str(ROOT), "--out", str(tmp_path / "o")]) == 0
+
+
+def test_index_links_to_app_only_when_address_is_set():
+    assert "Try it" not in site.index_text("")
+    text = site.index_text("https://example.streamlit.app")
+    assert "(https://example.streamlit.app)" in text and "## Try it" in text
