@@ -86,12 +86,20 @@ A sustained 250 kW would need about 31% more radiator, or chips that tolerate 11
 | Days a year with beta at or above 89 degrees | 12 days |
 | Eclipse-free days per year | 268 days |
 | Eclipse days per year | 97 days |
+| Solar capacity factor of the whole constellation (start of life, equal shares) | 0.817 |
+| Same, averaged over the design life | 0.763 |
+| Solar energy generated per year | 1,505 TWh |
+| Sun-synchronous shells: average array output versus load (start of life) | 1.16 times |
+| Inclined shells: average array output versus load (start of life) | 0.80 times |
+| Rated array power an inclined-shell satellite needs to cover the load at end of life | 302 kW |
 | Longest eclipse | 21.1 minutes |
 | Array margin on the worst eclipse day after 5 years | 0.80x |
 | Installed battery capacity | 205 kWh |
 | Array plus battery share of the mass budget | 95% |
 
 A dawn-dusk orbit is eclipse-free only when the sun is high enough above the orbit plane. For about a quarter of the year it is not. On the worst day the 210 kW array (183 kW after five years) can carry only about 139 kW of load. Fixes exist (a bigger array, throttling compute in eclipse, a higher orbit), but the array and battery already use 95% of the published mass budget.
+
+Across the whole constellation, the capacity factor depends on the shell. The three sun-synchronous shells average about 0.97, because they are almost never in shadow. The three inclined shells average about 0.67, because they spend roughly a third of each orbit in shadow. The fleet figure depends on the split between shells, which is not published (0.817 if equal; 0.67 to 0.97 across the range). What matters is the satellite-by-satellite balance: against a 175 kW average load, a dawn-dusk satellite's arrays produce about 1.16 times the load on average, but an inclined-shell satellite's produce only about 0.80 times, and would need about 302 kW of rated arrays at end of life to cover it. This assumes arrays that always face the Sun; if AI1's arrays turn about a single axis, the dawn-dusk shells would fall to about 0.25 (`docs/analysis_power.md`).
 
 ### Debris (`docs/analysis_debris.md`)
 

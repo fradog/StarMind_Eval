@@ -85,6 +85,70 @@ With the placeholder inputs, the array and battery alone come to about **2,210 k
 
 Array areal density and battery specific energy are both unverified placeholders, so treat this as a statement of what would have to be true, not as evidence that the 75 kW per ton figure is wrong.
 
+## Annual energy and the constellation's capacity factor
+
+Everything above looks at one satellite in one orbit on its worst day. A different question is what the **arrays deliver over a year** in each of the six shells, whose satellites differ in altitude and inclination. `starmind.capacity` answers it.
+
+**Definition.** Capacity factor = energy generated in a year ÷ (rated array power × 24 × 365.25 hours). "Rated" is taken as the published 210 kW, as start-of-life output in sunlight at normal incidence. For each shell the model finds the sunlit fraction of the orbit through the year, averages it, and converts it to annual energy per satellite. The shells' energies are added up and divided by the fleet's total rated power.
+
+**How each kind of shell is treated.**
+- The three **sun-synchronous** shells (97-99°) keep a fixed angle to the Sun, set by the local time of the ascending node (06:00, the dawn-dusk assumption). Beta follows the same seasonal model as the rest of this document.
+- The three **inclined** shells (29-30°) do not. The Earth's bulge turns their orbit plane westward by 5.3 to 6.5° a day, so beta swings between 0° and about 53° every couple of months, and they pass through the full range of eclipse lengths. The year's average is taken over twelve starting orientations because a large constellation fills many planes.
+
+### Results by shell (start of life, arrays always facing the Sun)
+
+| Shell | Altitude | Inclination | Mean eclipse per orbit | Capacity factor | Energy per satellite | Supply ÷ load (start / 5-year average) | Rated power that covers the load at end of life |
+|---|---|---|---|---|---|---|---|
+| 550-568 km | 559 km | 29° | 33.9 min | 0.646 | 1,189 MWh/yr | 0.78 / 0.72 | 311 kW |
+| 565-585 km (sun-sync) | 575 km | 97.7° | 4.5 min | 0.953 | 1,755 MWh/yr | 1.14 / 1.07 | 211 kW |
+| 686-718 km | 702 km | 30° | 33.2 min | 0.664 | 1,222 MWh/yr | 0.80 / 0.74 | 303 kW |
+| 707-744 km (sun-sync) | 726 km | 98.3° | 3.3 min | 0.967 | 1,780 MWh/yr | 1.16 / 1.08 | 208 kW |
+| 946-978 km | 962 km | 30° | 32.3 min | 0.690 | 1,270 MWh/yr | 0.83 / 0.77 | 292 kW |
+| 967-1,002 km (sun-sync) | 984 km | 99.4° | 1.7 min | 0.984 | 1,812 MWh/yr | 1.18 / 1.10 | 204 kW |
+
+![Capacity factor by shell](../figures/capacity_factor.png)
+
+**The by-shell results are the findings.** "Supply ÷ load" is the average array output (capacity factor × 210 kW) over the 175 kW average load. It has to be judged satellite by satellite: surplus power on a dawn-dusk satellite cannot be passed to an inclined one.
+
+- The **sun-synchronous satellites** produce more than the average load on average: 1.14 to 1.18 times at the start of life, 1.07 to 1.10 times averaged over five years. Their margin is thin once battery round-trip losses are counted, and the worst eclipse days (previous sections) are a separate test.
+- The **inclined satellites** produce only 0.78 to 0.83 times the average load at the start of life, and 0.72 to 0.77 over five years. To run 175 kW on average they would need about 290 to 310 kW of rated arrays at the end of life, about 40 to 50% more than 210 kW. Or they would have to run at roughly three quarters of the load.
+
+### The fleet total is a scenario, not a result
+
+The published order gives no split of satellites between shells. With equal shares the fleet generates about 1,505 TWh a year, against about 1,534 TWh for the load (the same 175 GW used in the terrestrial analysis), and the fleet capacity factor is 0.817 (0.763 averaged over five years). That number moves in a straight line with the share of satellites in the sun-synchronous shells:
+
+| Share of satellites in the sun-synchronous shells | Fleet capacity factor (start of life) |
+|---|---|
+| 0% | 0.667 |
+| 25% | 0.742 |
+| 50% (equal shares, as assumed) | 0.817 |
+| 75% | 0.893 |
+| 100% | 0.968 |
+
+The aggregate hides the split between the two groups, and a pooled energy balance (about 0.98 times the load at equal shares) is not meaningful for the reason above.
+
+### How sensitive is it?
+
+| Change | Effect |
+|---|---|
+| Arrays rotate about one axis only (lose cos beta) | Fleet factor falls to 0.43; the sun-synchronous shells fall to 0.25, because the Sun is nearly edge-on to their arrays |
+| Node time moves from 06:00 to 06:30 | Sun-synchronous shells fall from 0.968 to 0.963 |
+| Node time 07:00 / 08:00 / noon | 0.947 / 0.809 / 0.648 |
+
+**Pointing matters a great deal in dawn-dusk orbits.** If AI1's arrays turn about a single axis, the Sun is almost perpendicular to their rotation axis at beta near 90°, and the arrays would collect only a quarter of their rated output. AI1's pointing is not published, so the main result assumes perfect tracking, as the rest of this document does, and is therefore an upper bound.
+
+### What "rated" means here
+
+The 210 kW figure comes from secondary reports [R16], and the sources I could read do not say whether it is a start-of-life or end-of-life rating, nor at what cell temperature. If it is an end-of-life rating, the start-of-life output is about 20% higher and every supply-to-load ratio above rises with it. If it is a cool-cell value, arrays that run hot in orbit deliver less. The capacity factors themselves do not change, because they are relative to whatever rating is used. Also, in a dawn-dusk orbit the array can make more power than the satellite uses, so the energy "generated" (what the arrays could produce) is more than what is delivered; this follows the usual convention for a capacity factor.
+
+### A flag on the shell data
+
+The order, as reported in secondary sources [R27], lists the 707-744 km shell as sun-synchronous at 97.2°. A sun-synchronous orbit at that altitude needs about 98.3°. At 97.2° the orbit plane would drift about three hours of local time per year relative to the Sun, instead of staying at dawn-dusk, and that shell's capacity factor would be 0.877 rather than 0.967 (fleet 0.802 rather than 0.817 at equal shares). The main result uses the sun-synchronous inclination, on the assumption that the shell is meant to be dawn-dusk, but this should be checked against the FCC order itself. The other two sun-synchronous shells are consistent with their altitudes.
+
+### What this leaves out
+
+All of these would lower the result: penumbra, array temperature (cells lose efficiency when hot), electrical and cell losses beyond the yearly degradation, battery round-trip losses, and any time spent pointing away from the Sun. An annual average is also only a necessary test of the energy balance, because energy passes through the battery in every eclipse. The sun model is a circular Earth orbit, as in the rest of the analysis, and the shadow is a plain cylinder with no penumbra. The three sun-synchronous shells use the repo's seasonal formula for beta, while the inclined shells use a vector calculation (the two agree to better than half a percent on the annual average). Each shell is represented by its mid-altitude, and 29° stands in for the 26-32° shell.
+
 ## What would change the conclusion
 
 | Open question | Effect | Where it lives |
