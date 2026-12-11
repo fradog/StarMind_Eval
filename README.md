@@ -41,6 +41,7 @@ This project looks at three groups of questions.
 | `config/june_2026_design.json` | The superseded June 2026 AI1 design (150/120 kW, 110 m²), for comparison. |
 | `config/original_draft.json` | The first-draft values (175 kW, 700 km, 150 m²), kept for comparison. |
 | `docs/assumptions.md` | Table of all assumptions (generated automatically from `assumptions.py`). |
+| `src/starmind/capacity.py` | Solar capacity factor of the whole constellation: annual energy from each of the six shells' orbits (`python -m starmind.capacity`). |
 | `src/starmind/reentry.py` | Re-entry aerosol scale check: how much particle surface the burned-up satellites add compared with natural stratospheric aerosol. |
 | `docs/analysis_reentry.md` | Re-entry chemistry (temperature and ozone), what is observed versus modeled versus assumed, and the scale check. |
 | `src/starmind/terrestrial.py` | Launch and re-entry footprint, and the space-versus-ground carbon and cost comparison. |
@@ -60,6 +61,10 @@ This project looks at three groups of questions.
 | `figures/` | Figures produced by the analysis. |
 | `tests/` | Automated tests. Run them with `python -m pytest`. |
 | `.github/workflows/tests.yml` | Runs the tests automatically on GitHub after every commit. |
+| `.github/workflows/summary.yaml` | Manual button: runs every analysis and the summary on GitHub, shows the results on the run page and attaches the figures as a zip. |
+| `.github/workflows/links.yaml` | Weekly check that the web links in the sources still work; opens an issue if any page is gone. |
+| `.github/dependabot.yml` | Weekly check for newer versions of the actions and Python packages used; opens a pull request for each. |
+| `src/starmind/linkcheck.py` | The link checker behind `links.yaml` (`python -m starmind.linkcheck`). |
 | `pyproject.toml`, `requirements.txt` | Project setup and required libraries. |
 
 More modules and documents are planned (see *Roadmap*).
@@ -121,6 +126,9 @@ python -m starmind.astronomy --plot
 # Launch/re-entry footprint and space-versus-ground carbon and cost
 python -m starmind.terrestrial --plot
 
+# Solar capacity factor of the constellation, shell by shell
+python -m starmind.capacity --plot
+
 # Re-entry aerosol: surface area added versus natural stratospheric aerosol
 python -m starmind.reentry --plot
 
@@ -166,6 +174,7 @@ SpaceX revised the AI1 design between June and October 2026, and press coverage 
 - [x] Debris, collision and decay analysis (see `docs/analysis_debris.md`)
 - [x] Astronomy impact: brightness and sky counts (see `docs/analysis_astronomy.md`)
 - [x] Terrestrial impact analysis and ground data center comparison (see `docs/analysis_terrestrial.md`)
+- [x] Solar capacity factor across the six shells (see `docs/analysis_power.md`)
 - [x] Re-entry chemistry and aerosol scale check (see `docs/analysis_reentry.md`)
 - [x] Summary document tying the five analyses together (see `docs/summary.md`)
 
