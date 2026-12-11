@@ -8,7 +8,7 @@ An independent, open evaluation of the technical challenges of the **StarMind** 
 
 ## Why this project exists
 
-The SpaceX StarMind concept fascinates me primarily because it is an attempt to use solar power for our terrestrial AI compute needs/desires as a means to both supply the needed power and reduce the Carbon Dioxide consequences of these activities here on Earth, which I believe is crucial to our planet's comfortable habitability. Many have attacked the concept without the benefit of even a first pass thermal analysis, citing rhetoric from various echo chambers. This effort is meant to apply critical thinking and gain an understanding of the technical challenges of the concept and is a work in progress. I have used Claude AI to write most if the code here and guide me through a properly structured github effort. 
+The SpaceX StarMind concept fascinates me primarily because it is an attempt to use solar power for our terrestrial AI compute needs/desires as a means to both supply the needed power and reduce the Carbon Dioxide consequences of these activities here on Earth, which I believe is crucial to our planet's comfortable habitability. Many have attacked the concept without the benefit of even a first pass thermal analysis, citing rhetoric from various echo chambers. This effort is meant to apply critical thinking and gain an understanding of the technical challenges of the concept. I have used Claude AI to write most of the code here and guide me through a properly structured github effort. 
 
 ## Scope
 
