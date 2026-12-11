@@ -20,6 +20,10 @@ from pathlib import Path
 
 REPO_URL = "https://github.com/fradog/StarMind_Eval"
 
+# Paste the address of the deployed Streamlit app here (for example
+# "https://starmind-eval.streamlit.app"). While empty, the index page shows no link.
+APP_URL = ""
+
 # Order shown in the site menu and on the index page.
 PAGE_ORDER = (
     ("summary", "Summary"),
@@ -75,7 +79,11 @@ def config_text(baseurl: str = "/StarMind_Eval") -> str:
     )
 
 
-def index_text() -> str:
+def index_text(app_url: str | None = None) -> str:
+    app_url = APP_URL if app_url is None else app_url
+    app = (f"## Try it\n\n[Change the assumptions yourself]({app_url}): an "
+           "interactive app that re-runs the models and shows how each "
+           "headline number moves.\n\n") if app_url else ""
     rows = "\n".join(f"- [{label}]({name}.html)" for name, label in PAGE_ORDER)
     return (
         "# StarMind Eval\n\n"
@@ -89,6 +97,7 @@ def index_text() -> str:
         "a look at re-entry alumina, are tied together in the summary. Every "
         "assumption is an adjustable input with its units, range and source.\n\n"
         "## Read\n\n" + rows + "\n\n"
+        + app +
         "## Reproduce it\n\n"
         f"All code, tests and figures are in the [GitHub repository]({REPO_URL}). "
         "Each page's numbers are computed by the models there, and a test fails "
