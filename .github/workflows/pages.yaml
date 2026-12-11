@@ -1,0 +1,55 @@
+name: Publish website
+
+# Builds the GitHub Pages site from docs/ and figures/ and publishes it.
+# Runs when documents or figures change on main, and can be run by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "figures/**"
+      - "src/starmind/site.py"
+      - ".github/workflows/pages.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer run replaces an older one that is still waiting.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the package
+        run: pip install -e .
+      - name: Stage the site (fixes links and copies figures)
+        run: python -m starmind.site --out site_build
+      - uses: actions/configure-pages@v5
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./site_build
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
