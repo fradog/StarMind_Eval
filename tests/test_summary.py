@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from starmind import summary
 from starmind.summary import headline_numbers
 
 SUMMARY = Path(__file__).resolve().parent.parent / "docs" / "summary.md"
@@ -45,3 +46,20 @@ def test_every_reference_cited_in_summary_exists():
     from starmind.assumptions import REFERENCES
     cited = set(re.findall(r"R\d+", SUMMARY.read_text(encoding="utf-8")))
     assert cited and cited <= set(REFERENCES)
+
+
+def test_cli_reads_a_config_file(tmp_path, capsys):
+    cfg = tmp_path / "c.json"
+    cfg.write_text('{"rad_area_m2": 100.0}')
+    summary.main([])
+    default_out = capsys.readouterr().out
+    summary.main(["--config", str(cfg)])
+    custom_out = capsys.readouterr().out
+    assert "+6.9 K" in default_out and "+6.9 K" not in custom_out
+    assert "-30.4 K" in custom_out
+
+
+def test_cli_rejects_unknown_assumption(capsys):
+    import pytest
+    with pytest.raises(SystemExit):
+        summary.main(["--set", "not_a_name=1"])
