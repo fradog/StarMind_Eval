@@ -1,0 +1,14 @@
+{
+  "altitude_km": 775.0,
+  "array_degradation_per_year": 0.0175,
+  "battery_dod_max": 0.2,
+  "battery_specific_energy_wh_kg": 170.0,
+  "design_life_years": 6.0,
+  "dt_junction_to_rad_k": 25.0,
+  "eclipse_load_fraction": 0.9,
+  "launch_cost_per_kg": 450.0,
+  "peak_duration_min": 25.0,
+  "power_w": 240000.0,
+  "sso_ltan_spread_hours": 0.2,
+  "t_junction_limit_c": 90.0
+}
