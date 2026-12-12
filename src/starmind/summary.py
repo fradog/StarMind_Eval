@@ -132,8 +132,21 @@ def headline_numbers(a=None):
     return out
 
 
-def main():
-    rows = headline_numbers()
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description="StarMind headline numbers")
+    parser.add_argument("--config", help="JSON file of assumption overrides")
+    parser.add_argument("--set", action="append", metavar="NAME=VALUE",
+                        help="override one assumption; can be repeated")
+    args = parser.parse_args(argv)
+
+    from starmind.thermal import build_assumptions
+    try:
+        a = build_assumptions(args.config, args.set)
+    except (KeyError, ValueError, FileNotFoundError) as err:
+        raise SystemExit(f"Problem with assumptions: {err}")
+
+    rows = headline_numbers(a)
     width = max(len(r.label) for r in rows)
     current = None
     for r in rows:
