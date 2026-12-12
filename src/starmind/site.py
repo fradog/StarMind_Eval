@@ -22,7 +22,7 @@ REPO_URL = "https://github.com/fradog/StarMind_Eval"
 
 # Paste the address of the deployed Streamlit app here (for example
 # "https://starmind-eval.streamlit.app"). While empty, the index page shows no link.
-APP_URL = ""
+APP_URL = "https://starmindeval-c5smx843pahv7sqccsgswo.streamlit.app/"
 
 # Order shown in the site menu and on the index page.
 PAGE_ORDER = (
