@@ -38,16 +38,19 @@ def compute(changes_json: str):
 
 specs = appmodel.input_specs()
 
+
+def reset_to_defaults():
+    """Runs before the page is redrawn, so the boxes pick up the new values."""
+    for s in specs:
+        st.session_state[f"in_{s.name}"] = s.default
+
 # ---- sidebar: one box per assumption, grouped -------------------------------
 with st.sidebar:
     st.header("Assumptions")
     st.caption("Change any value. Hover over the (?) for its source. "
                "Defaults are SpaceX's published figures as reported by "
                "secondary sources, plus marked placeholders.")
-    if st.button("Reset everything to defaults"):
-        for s in specs:
-            st.session_state.pop(f"in_{s.name}", None)
-        st.rerun()
+    st.button("Reset everything to defaults", on_click=reset_to_defaults)
     values = {}
     for group, items in appmodel.specs_by_group(specs):
         with st.expander(group, expanded=(group == "Mission")):
