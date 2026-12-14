@@ -202,11 +202,32 @@ Found an error or have a better source? Please open an **Issue** on this reposit
 
 ## License
 
-[EDIT: license to be chosen. MIT is a common, permissive choice for code. See GitHub's "Add a license" option.]
+## License
+
+This repository has two licenses, depending on the kind of material.
+
+| What | Where | License |
+|---|---|---|
+| Source code | `src/`, `tests/`, `app/`, `.github/`, `config/` | [MIT](LICENSE) |
+| Documents, figures and this README | `docs/`, `figures/`, `README.md` | [CC BY 4.0](LICENSE-docs.md) |
+
+In short: you may reuse the code under the MIT License, and you may reuse and adapt the
+written analyses and figures for any purpose, including commercially, if you credit the
+project and say if you changed anything. Code examples inside the documents are covered
+by the MIT License. Short excerpts quoted from other sources remain their owners' property.
+
+Suggested credit: *StarMind Eval, by Douglas Frasher (developed with Claude, Anthropic),
+https://github.com/fradog/StarMind_Eval, CC BY 4.0.*
 
 ## Author
 
-[EDIT: your name or GitHub handle, and optionally a contact method]
+Douglas Frasher (GitHub: [fradog](https://github.com/fradog))
+
+The analysis code, documents and figures were developed with the assistance of
+Claude (Anthropic), an AI assistant. Douglas Frasher directed the project, chose the
+questions and assumptions, and is responsible for its content. Claude drafted
+code and text, which were reviewed and run by the author. Errors are the
+author's responsibility.
 
 ## Disclaimer
 
