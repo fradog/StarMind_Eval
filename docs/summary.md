@@ -1,16 +1,17 @@
-# Summary: what the five analyses say about StarMind AI1
+# Summary: what the six analyses say about StarMind AI1
 
-> **Status: preliminary.** This ties together the thermal, power, debris, astronomy and terrestrial analyses. Every headline number below is computed by `python -m starmind.summary` from the same models and defaults, and a test (`tests/test_summary.py`) fails if this page and the models disagree. The inputs are SpaceX's current published figures as reported by secondary sources [R16], plus placeholders where nothing is published. Read the numbers as "what follows from these assumptions", not as predictions.
+> **Status: preliminary.** This ties together the thermal, power, debris, astronomy, terrestrial and radiation analyses. Every headline number below is computed by `python -m starmind.summary` from the same models and defaults, and a test (`tests/test_summary.py`) fails if this page and the models disagree. The inputs are SpaceX's current published figures as reported by secondary sources [R16], plus placeholders where nothing is published. Read the numbers as "what follows from these assumptions", not as predictions.
 
 ## The bottom line
 
-The design is not obviously impossible, but each of the five analyses finds a place where the published figures leave little or no room, or where the scale of a million satellites changes the answer.
+The design is not obviously impossible, but each of the six analyses finds a place where the published figures leave little or no room, or where the scale of a million satellites changes the answer.
 
 - **Heat.** At the 175 kW average load the radiator keeps the chips 6.9 K inside their limit. At the 250 kW peak it would not: the chips would run 21 K too hot if the peak were sustained. The design works only because the peak is short.
 - **Power.** On the worst eclipse day the array, after five years of degradation, supplies only 0.80x of what the average load needs. The design looks sized for an orbit with no eclipse.
 - **Debris.** If satellites die at the rate Starlink's reports imply, about 4,705 dead satellites (10,978 tonnes) would be sitting in orbit after 15 years, and they would collide with each other about 77 times a year, mostly in the top two shells.
 - **Astronomy.** One satellite overhead would be about 21 times brighter than professional telescopes can tolerate, and a Rubin-like site would see about 8,300 sunlit satellites above 20 degrees at the end of twilight.
 - **Terrestrial.** Launch CO2 is small next to what a ground data center emits from electricity (about 50 times less), but the constellation needs 5,556 launches a year to stay at full size, its re-entry alumina is far beyond anything else planned, and on cost the space option is about 2.4 times the ground one.
+- **Radiation.** Behind 10 mm of aluminum, the chips would absorb about 980 rad(Si) over five years in the 565-585 km shell but about 9,991 rad(Si) in the 946-978 km shell. Against the 2,000 rad(Si) at which Google's test chip memory began to misbehave, 4 of 6 shells exceed it. Nvidia has not published Rubin's tolerance, so this is a comparison with another chip, not a verdict.
 
 No single finding is fatal on its own. Together they say that **a five-year satellite life and a 1,000,000-satellite fleet drive almost everything**, and that the open questions are mostly about numbers SpaceX has not published.
 
@@ -29,6 +30,7 @@ The analyses do not all describe the orbit the same way, which can be confusing.
 | Debris | Middle of each of the six FCC shells (559 to 984.5 km) | Each shell's own (29°, 97.7°, 30°, 97.2°, 30°, 99.4°) | Not used | Satellites split equally, 166,667 per shell |
 | Astronomy | Overhead brightness at 575 km; sky counts over the six shells | Each shell's own | Not used; sun-synchronous planes at LTAN 06:00 | Observer at latitude -30.24° |
 | Terrestrial | Not used | Not used | Not used | Everything is per kilowatt, from satellite mass and launch counts |
+| Radiation | Middle of each of the six FCC shells (559 to 984.5 km) | Each shell's own (29°, 97.7°, 30°, 98.3°, 30°, 99.4°); sun-synchronous shells use the inclination that makes them sun-synchronous | Not used | Trapped-radiation models, one day of orbit averaged per shell; dose depends mainly on altitude and inclination |
 
 **How the thermal beta values map onto the real orbit.** The thermal sweep includes beta 0° and 30°, which the 575 km dawn-dusk orbit never has. Those angles apply to the **inclined shells** (29° and 30°, the first, third and fifth of the six FCC shells), where beta can reach roughly 52° to 53° (the inclination plus the Sun's 23.4° maximum tilt), and to any orbit whose LTAN is not near dawn or dusk. Restricting the thermal sweep to the angles the default orbit actually sees (60°, 85° and 90°) changes the margin at the peak from -21.0 K to -20.3 K, and the conclusion does not change. The radiator temperature depends only weakly on beta: 86.0 °C at 0°, 84.7 °C at 85° and 84.5 °C at 90°.
 
@@ -146,6 +148,27 @@ Brightness is scaled by area from measured Starlink satellites [R31][R32], so it
 
 The re-entry surface figure compares the area of the alumina particles (50 nm, kept for 2 years) with the natural stratospheric aerosol in the polar layer at 15 to 30 km. It is an upper bound on the surface, not a prediction of ozone loss; the chemistry, particle size and even the sign of the temperature effect are unsettled (see `docs/analysis_reentry.md`). The 8.5 g figure is grams of CO2 per kWh. Only launch CO2 is counted on the space side; soot, stratospheric water vapor and re-entry effects are not quantified [R36][R39], so the 50-times advantage is an upper bound on the carbon case, not a settled result. On cost, even free launch would leave space about 1.1 times the ground option.
 
+### Radiation (`docs/analysis_radiation.md`)
+
+*Orbits: the six FCC shells at their mid-altitudes and inclinations. 10 mm of aluminum around the chips, a five-year life, protons half solar minimum and half solar maximum.*
+
+| Result | Value |
+|---|---|
+| Dose over the design life in the 565-585 km shell | 980 rad(Si) |
+| Dose over the design life in the worst shell (946-978 km) | 9,991 rad(Si) |
+| Chip dose tolerance assumed | 2,000 rad(Si) |
+| Shells where the dose exceeds that tolerance | 4 of 6 |
+| Model dose versus Google's published figure | 1.8 times |
+| Upsets per GPU per year in the 565-585 km shell, before error correction | 1.4 upsets |
+| Upsets per year across the whole constellation | 411 million |
+| Upsets per second across the constellation that error correction cannot fix | 0.7 |
+| Mass of the aluminum shield around the compute rack | 135 kg |
+| Shield mass as a share of the satellite | 5.8% |
+| Aluminum needed in the worst shell to reach 150 rad per year | 159 mm |
+| Worst-shell array exposure versus the fluence that cost silicon cells under 30% | 0.53 times |
+
+The dose comes from NASA's trapped-radiation models run for each shell [R64], and the model runs 1.8 times above Google's published dose for a similar orbit [R60][R61], so the doses are on the high side; even divided by 1.8, three of six shells still exceed 2,000 rad(Si). The tolerance is the dose at which Google's TPU memory began to show irregularities; the same chip had no hard failure to 15,000 rad(Si) [R60], and with that figure every shell passes. Nvidia has not published Rubin's tolerance [R65]. Upset rates use a cross-section measured on a different, much smaller board [R62] and are the least certain numbers here. Shielding does little for upsets and gives diminishing returns for dose. The array figure is an exposure comparison, not a predicted power loss.
+
 ## Themes that cut across the analyses
 
 1. **Peak versus average.** SpaceX quotes 250 kW peak and 175 kW average, and the thermal margin (3 minutes of peak) and power margin (0.80x) both hinge on which one the satellite really sustains. The radiator is sized for roughly the average; the array looks sized for no eclipse at all.
@@ -163,6 +186,8 @@ The re-entry surface figure compares the area of the alumina particles (50 nm, k
 | Debris counts | Low to medium | Hangs on the failure rate and on how dead satellites tumble |
 | Astronomy brightness | Low to medium | Scaled from other satellites by area; AI1 finish unpublished |
 | Carbon and cost | Low | Starship price, AI1 build cost and soot effects are unpublished or placeholders |
+| Radiation dose | Low to medium | Environment from NASA models and checked against one published value (the model runs about 1.8 times high); Rubin's tolerance, shield design and shell split are unpublished |
+| Radiation upsets and array damage | Very low | Cross-section borrowed from another chip; array result is an exposure comparison, not a power loss |
 | Re-entry alumina and ozone | Very low | Particle size, oxide yield and the chemistry on real particles are unresolved; several sources were read only as abstracts |
 
 ## What would most improve this work
@@ -187,4 +212,5 @@ These are first-pass models with no peer review. They use simplified geometry, a
 | What would astronomers see? | `docs/analysis_astronomy.md` | `python -m starmind.astronomy` |
 | Space versus ground? | `docs/analysis_terrestrial.md` | `python -m starmind.terrestrial` |
 | What does re-entry alumina do to temperature and ozone? | `docs/analysis_reentry.md` | `python -m starmind.reentry` |
+| What does radiation do to the chips and arrays? | `docs/analysis_radiation.md` | `python -m starmind.radiation` |
 | Reprint every headline number | this page | `python -m starmind.summary` |
