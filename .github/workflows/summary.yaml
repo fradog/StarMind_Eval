@@ -48,6 +48,7 @@ jobs:
           python -m starmind.astronomy --plot --outdir out/figures $CFG | tee out/reports/5_astronomy.txt
           python -m starmind.terrestrial --plot --outdir out/figures $CFG | tee out/reports/6_terrestrial.txt
           python -m starmind.reentry --plot --outdir out/figures $CFG | tee out/reports/7_reentry.txt
+          python -m starmind.radiation --plot --outdir out/figures $CFG | tee out/reports/8_radiation.txt
           python -m starmind.summary $CFG | tee out/reports/0_summary.txt
 
       - name: Record which settings were used
