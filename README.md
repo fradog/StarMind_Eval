@@ -8,7 +8,11 @@ An independent, open evaluation of the technical challenges of the **StarMind** 
 
 ## Why this project exists
 
-[EDIT: 2-3 sentences in your own words. What is StarMind, and why do you want to evaluate it? For example: what claim or proposal prompted this, and what question are you trying to answer?]
+I can't say whether ASI will be a net benefit to humankind in the long run. I do know it greatly extends what we can do, both intellectually and physically. And it's already everywhere: even in its early form, it sits quietly beneath much of what we see and do. I couldn't have done this analysis without it.
+
+I believe the carbon dioxide we've pumped into the atmosphere has already done serious damage to our climate. So I'm deeply concerned about how ASI will be powered, and I want to encourage renewable sources. In an earlier project, I designed a National Solar Array with battery storage that could meet all U.S. energy demand, not just electricity. It would take billions of utility-scale solar panels and battery cells, and the scale is daunting, to say the least. But it could be done. The resources exist. The one possible exception is the collective will of the American people.
+
+So when I first learned about Starmind, my reaction was positive. I like any idea that maximizes our ability to harvest energy from the sun. At first glance, it would dramatically cut the emissions from powering ASI compared with business-as-usual electricity generation.
 
 ## Scope
 
