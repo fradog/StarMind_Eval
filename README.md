@@ -22,6 +22,7 @@ This project looks at three groups of questions.
 - Can the spacecraft reject its waste heat (up to 250 kW peak, per SpaceX's current published design) with a radiator of reasonable size and mass?
 - How does radiator temperature change over an orbit, across seasons (solar beta angle), and between eclipse and sunlight?
 - What solar array area, battery capacity and mass does that power level require?
+- Can the electronics and solar arrays survive radiation exposure?
 
 ### 2. Terrestrial environmental impact
 - Launch cadence, propellant choice and emissions into the upper atmosphere.
@@ -58,6 +59,8 @@ This project looks at three groups of questions.
 | `scripts/make_density_table.py` | Regenerates that table (needs `pip install pymsis`). |
 | `src/starmind/power.py` | Power-system analysis: solar array, eclipse season and battery sizing. |
 | `docs/analysis_power.md` | Written findings and figures from the power analysis. |
+| `src/starmind/radiation.py` | Radiation damage: dose, upsets, array exposure and shield mass for each shell. |
+| `docs/analysis_radiation.md` | The radiation analysis and how it was checked. |
 | `docs/summary.md` | **Start here for results:** ties the five analyses together, with headline numbers, cross-cutting themes and confidence levels. |
 | `src/starmind/summary.py` | Computes every headline number in the summary (`python -m starmind.summary`). A test checks the document against it. |
 | `src/starmind/sensitivity.py` | Junction-temperature sensitivity analysis: what must be true for the radiator to work. |
@@ -96,6 +99,9 @@ pip install -e .
 
 # 3. Run the thermal simulation (it will ask for a beta angle)
 python -m starmind.thermal
+
+# 4. Run the radiation analysis
+python -m starmind.radiation --plot
 ```
 
 ### Changing assumptions
@@ -195,6 +201,7 @@ SpaceX revised the AI1 design between June and October 2026, and press coverage 
 - [x] Solar capacity factor across the six shells (see `docs/analysis_power.md`)
 - [x] Re-entry chemistry and aerosol scale check (see `docs/analysis_reentry.md`)
 - [x] Summary document tying the five analyses together (see `docs/summary.md`)
+- [x] Radiation damage: chips, arrays and shielding (see docs/analysis_radiation.md)
 
 ## A note on methods and AI assistance
 
