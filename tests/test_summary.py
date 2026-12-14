@@ -25,8 +25,8 @@ def test_every_headline_number_appears_in_the_document(rows):
     assert not missing, "docs/summary.md is out of step with the models:\n" + "\n".join(missing)
 
 
-def test_all_five_analyses_are_covered(rows):
-    assert {r.analysis for r in rows} == {"Thermal", "Power", "Debris", "Astronomy", "Terrestrial"}
+def test_all_six_analyses_are_covered(rows):
+    assert {r.analysis for r in rows} == {"Thermal", "Power", "Debris", "Astronomy", "Terrestrial", "Radiation"}
 
 
 def test_keys_are_unique(rows):
