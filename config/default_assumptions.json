@@ -67,6 +67,16 @@
   "aerosol_layer_top_km": 30.0,
   "aerosol_zone_min_latitude_deg": 40.0,
   "background_aerosol_sad_um2_cm3": 0.75,
+  "radiation_shield_mm_al": 10.0,
+  "proton_solar_max_weight": 0.5,
+  "chip_tid_tolerance_rad": 2000.0,
+  "gpus_per_satellite": 72,
+  "gpu_see_cross_section_cm2": 1e-09,
+  "see_threshold_mev": 20.0,
+  "see_uncorrected_fraction": 0.05,
+  "see_recovery_minutes": 5.0,
+  "shielded_area_m2": 5.0,
+  "array_coverglass_um": 150.0,
   "steps": 720,
   "n_orbits": 5
 }
