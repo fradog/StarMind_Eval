@@ -17,8 +17,7 @@ Human-readable summary: https://creativecommons.org/licenses/by/4.0/
 Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
 
 Suggested credit:
-
-> StarMind Eval, by [YOUR NAME], https://github.com/fradog/StarMind_Eval,
+> StarMind Eval, by Douglas Frasher (developed with Claude, Anthropic), https://github.com/fradog/StarMind_Eval,
 > licensed under CC BY 4.0.
 
 The source code (`src/`, `tests/`, `app/`, `.github/`, `config/`) is licensed
