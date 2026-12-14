@@ -22,7 +22,7 @@ REPO_URL = "https://github.com/fradog/StarMind_Eval"
 
 # Paste the address of the deployed Streamlit app here (for example
 # "https://starmind-eval.streamlit.app"). While empty, the index page shows no link.
-APP_URL = "https://starmindeval-c5smx843pahv7sqccsgswo.streamlit.app/"
+APP_URL = ""
 
 # Order shown in the site menu and on the index page.
 PAGE_ORDER = (
@@ -33,6 +33,7 @@ PAGE_ORDER = (
     ("analysis_astronomy", "Astronomy"),
     ("analysis_terrestrial", "Terrestrial comparison"),
     ("analysis_reentry", "Re-entry alumina and ozone"),
+    ("analysis_radiation", "Radiation damage"),
     ("assumptions", "Assumptions and sources"),
 )
 
@@ -93,8 +94,8 @@ def index_text(app_url: str | None = None) -> str:
         "sources, plus clearly marked placeholders where nothing is published. "
         "Read every number as \"what follows from these assumptions\", not as a "
         "prediction.\n\n"
-        "Five analyses (heat, power, debris, astronomy, terrestrial impact), plus "
-        "a look at re-entry alumina, are tied together in the summary. Every "
+        "Six analyses (heat, power, debris, astronomy, terrestrial impact and "
+        "radiation), plus a look at re-entry alumina, are tied together in the summary. Every "
         "assumption is an adjustable input with its units, range and source.\n\n"
         "## Read\n\n" + rows + "\n\n"
         + app +

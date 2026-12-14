@@ -29,7 +29,7 @@ from typing import Any, Dict, Union
 GROUP_ORDER = ["Mission", "Radiator and thermal", "Environment",
                "Power system", "Debris and collisions", "Astronomy",
                "Terrestrial and cost", "Re-entry and atmosphere",
-               "Numerical settings"]
+               "Radiation", "Numerical settings"]
 
 
 def _param(default, units, description, source="Not yet sourced",
@@ -488,6 +488,68 @@ class Assumptions:
         positive=True, min_value=0.01, max_value=100.0,
         group="Re-entry and atmosphere")
 
+    # --- Radiation ----------------------------------------------------------
+    radiation_shield_mm_al: float = _param(
+        10.0, "mm", "Aluminum-equivalent shielding around the chips",
+        "Google's Project Suncatcher TPU test used 10 mm aluminum equivalent "
+        "[R61]. AI1's shielding is not published; a trade report says the "
+        "Nvidia rack has 'extra radiation shielding' [R66]. UNVERIFIED for AI1",
+        positive=True, max_value=100.0, group="Radiation")
+    proton_solar_max_weight: float = _param(
+        0.5, "-", "Share of the trapped-proton environment taken from solar-maximum "
+        "conditions (0 = all solar minimum, the conservative end)",
+        "Author's choice; UNVERIFIED. The trapped proton belt at satellite "
+        "altitudes is largest at solar minimum and smaller at solar maximum "
+        "(AP-8 models [R64]); a 5-year life spans about half a solar cycle",
+        min_value=0.0, max_value=1.0, group="Radiation")
+    chip_tid_tolerance_rad: float = _param(
+        2000.0, "rad(Si)", "Total dose at which the chips start to misbehave",
+        "Google's Trillium TPU: memory irregularities began at 2 krad(Si), "
+        "no hard failures up to 15 krad(Si) on one chip [R60]. Nvidia has "
+        "not published Rubin figures; Nvidia says the space system uses "
+        "radiation-tolerant parts [R65]. UNVERIFIED for Rubin",
+        positive=True, group="Radiation")
+    gpus_per_satellite: int = _param(
+        72, "-", "GPUs in one satellite's compute rack",
+        "Nvidia Vera Rubin NVL72 has 72 Rubin GPUs and 36 Vera CPUs, adapted "
+        "for orbit [R65]",
+        min_value=1, group="Radiation")
+    gpu_see_cross_section_cm2: float = _param(
+        1.0e-9, "cm²", "Upset cross-section of one GPU for energetic protons",
+        "Placeholder from another chip: NASA's 200 MeV proton test of the "
+        "Nvidia Jetson TX2 gave an average of 1.0e-9 cm² per device, range "
+        "2.5e-10 to 4.2e-9 [R62]. Rubin and its HBM memory are not tested "
+        "publicly. UNVERIFIED",
+        positive=True, group="Radiation")
+    see_threshold_mev: float = _param(
+        20.0, "MeV", "Lowest proton energy (at the chip) counted as causing upsets",
+        "Author's placeholder; UNVERIFIED. Protons cause upsets mainly "
+        "through nuclear reactions at tens of MeV and above; modern small "
+        "memory cells can also upset at lower energies",
+        positive=True, max_value=400.0, group="Radiation")
+    see_uncorrected_fraction: float = _param(
+        0.05, "-", "Fraction of upsets that error correction cannot fix",
+        "Author's placeholder; UNVERIFIED. NASA saw functional interrupts "
+        "that needed a power cycle in every run of the Jetson TX2 test but "
+        "did not report counts [R62]",
+        min_value=0.0, max_value=1.0, group="Radiation")
+    see_recovery_minutes: float = _param(
+        5.0, "minutes", "GPU time lost for each upset that is not corrected",
+        "Author's placeholder; UNVERIFIED. Covers noticing the fault, "
+        "resetting and restarting the job",
+        positive=True, group="Radiation")
+    shielded_area_m2: float = _param(
+        5.0, "m²", "Surface area of the shield around the compute rack",
+        "Author's placeholder; UNVERIFIED. An NVL72 rack is about 0.6 x 1.2 "
+        "x 2.2 m (about 9 m² of surface); a report says the orbital version "
+        "takes about a third of the space [R67]",
+        positive=True, group="Radiation")
+    array_coverglass_um: float = _param(
+        150.0, "µm", "Thickness of the cover glass over the solar cells",
+        "Author's placeholder; UNVERIFIED. Typical space cover glass is "
+        "about 100 to 150 µm; SpaceX has not published its array design",
+        positive=True, max_value=2000.0, group="Radiation")
+
     # --- Numerical settings (not physical assumptions) --------------------
     steps: int = _param(
         720, "-", "Time steps per orbit", "Numerical setting",
@@ -903,6 +965,65 @@ REFERENCES = {
             "colder stratosphere emits less infrared to space, which "
             "strengthens warming below.",
             "https://lamont.columbia.edu/news/new-study-explains-how-carbon-dioxide-cools-upper-atmosphere-and-warms-earth-below"),
+    "R60": ("Google Research blog, 'Exploring a space-based, scalable AI "
+            "infrastructure system design' (Project Suncatcher): Trillium "
+            "TPU tested in a 67 MeV proton beam; HBM memory first showed "
+            "irregularities at 2 krad(Si), about three times the expected "
+            "shielded five-year mission dose of 750 rad(Si); no hard "
+            "failures up to 15 krad(Si) on one chip. Mean altitude 650 km, "
+            "dawn-dusk sun-synchronous orbit.",
+            "https://research.google/blog/exploring-a-space-based-scalable-ai-infrastructure-system-design/"),
+    "R61": ("'The Cost and Network Limits of Space-Based AI Compute' "
+            "(arXiv 2607.14172), section III-D: describes Google's test as "
+            "using 10 mm aluminum-equivalent shielding with a dose of about "
+            "150 rad per year, 750 rad over five years.",
+            "https://arxiv.org/pdf/2607.14172"),
+    "R62": ("NASA Goddard NEPP, E. J. Wyrwas, 'Proton Testing of nVidia "
+            "Jetson TX2' (2019): 200 MeV protons, per-run SEU cross-sections "
+            "from 2.5e-10 to 4.2e-9 cm² (average 1.0e-9 cm²); functional "
+            "interrupts in all runs, each needing a power cycle.",
+            "https://ntrs.nasa.gov/api/citations/20190031856/downloads/20190031856.pdf"),
+    "R63": ("SPENVIS background page 'Radiation damage to solar cells' "
+            "(based on the JPL Solar Cell Radiation Handbook): displacement "
+            "damage equivalence, and the approximation that one 10 MeV "
+            "proton equals about 3000 1 MeV electrons for 25% degradation "
+            "of silicon cells.",
+            "https://spenvis.oma.be/help/background/soldam/soldam.html"),
+    "R64": ("SpacePy / IRBEM-Lib: the AE8/AP8 trapped electron and proton "
+            "models (NASA/NSSDC, Vette 1991) and IGRF magnetic coordinates, "
+            "used by scripts/make_trapped_flux_table.py.",
+            "https://spacepy.github.io/"),
+    "R65": ("Yahoo Finance, 'What is SpaceX's Starmind...' (December 2026): "
+            "Nvidia's orbital server for the first Starmind satellites "
+            "packs 72 Rubin GPUs and 36 Vera CPUs, with radiation-tolerant "
+            "parts.",
+            "https://finance.yahoo.com/technology/article/what-is-spacexs-starmind-elon-musks-plan-to-put-data-centers-in-space-152308174.html"),
+    "R66": ("The AI Insider, 2 December 2026: Nvidia's 'Kyber Galaxy' "
+            "packs 72 Vera Rubin GPUs and 36 Vera CPUs into a compact form "
+            "factor with extra radiation shielding and fault tolerance, "
+            "drawing about 220 kW. Secondary report.",
+            "https://theaiinsider.tech/2026/12/02/spacexs-starmind-ai-plans-take-shape-with-nvidia-kyber-galaxy-computer-and-4-3gw-of-bloom-fuel-cells/"),
+    "R67": ("optimusk.blog, 'What Is Starmind?': says Nvidia's space-rated "
+            "rack takes about a third of the space of its ground twin. "
+            "Blog, secondary and unconfirmed.",
+            "https://optimusk.blog/blog/what-is-starmind-elon-musk-ai-satellite-plan/"),
+    "R68": ("Slater et al., 'Single Event Effects and Total Ionizing Dose "
+            "Radiation Testing of NVIDIA Jetson Orin AGX System on Module', "
+            "2023 IEEE Radiation Effects Data Workshop. Abstract only: "
+            "proton SEE and cobalt-60 TID testing of a commercial AI module.",
+            "https://ieeexplore.ieee.org/document/10265818"),
+    "R69": ("Kalinovskii et al., 'Studies of Degradation Silicon "
+            "Heterojunction Solar Cells by 1 MeV Electrons Irradiation', "
+            "Applied Solar Energy 59 (2023): efficiency loss under 30% at a "
+            "fluence of 1e15 1 MeV electrons per cm².",
+            "https://doi.org/doi:10.3103/S0003701X23600984"),
+    "R70": ("Mitigating Challenges of the Space Environment for Onboard "
+            "Artificial Intelligence: Design Overview of the Imaging Payload "
+            "on SpIRIT (arXiv 2404.08399): a Jetson Xavier NX was expected to "
+            "see less than 1e-2 single-event effects per orbit in low Earth "
+            "orbit (from an earlier experiment), used here as a cross-check "
+            "on upset rates.",
+            "https://arxiv.org/pdf/2404.08399"),
     "R29": ("pymsis: Python interface to the NRLMSIS 2.x empirical "
             "atmosphere model, used to generate the density table in "
             "src/starmind/data (see scripts/make_density_table.py).",

@@ -129,6 +129,39 @@ def headline_numbers(a=None):
         f"{t.space_cost_per_kw_year(a) / t.ground_cost_per_kw_year(a):.1f} times")
     add("Terrestrial", "breakeven_life", "Satellite life where costs match",
         f"{t.breakeven_design_life_years(a):.0f} years")
+
+    from starmind import radiation
+    fs = radiation.fleet_summary(a)
+    by_name = {r["shell"]: r for r in fs["rows"]}
+    default_shell = by_name["565-585 km"]
+    n_over = sum(1 for r in fs["rows"] if r["tid_margin"] < 1.0)
+    add("Radiation", "dose_default", "Dose over the design life in the 565-585 km shell",
+        f"{default_shell['life_dose_rad']:,.0f} rad(Si)")
+    add("Radiation", "dose_worst", "Dose over the design life in the worst shell (946-978 km)",
+        f"{fs['worst']['life_dose_rad']:,.0f} rad(Si)")
+    add("Radiation", "tolerance", "Chip dose tolerance assumed",
+        f"{a.chip_tid_tolerance_rad:,.0f} rad(Si)")
+    add("Radiation", "shells_over", "Shells where the dose exceeds that tolerance",
+        f"{n_over} of {len(fs['rows'])}")
+    add("Radiation", "google_ratio", "Model dose versus Google's published figure",
+        f"{fs['google']['ratio']:.1f} times")
+    add("Radiation", "upsets_gpu", "Upsets per GPU per year in the 565-585 km shell, before error correction",
+        f"{default_shell['see_per_gpu_year']:.1f} upsets")
+    add("Radiation", "upsets_fleet", "Upsets per year across the whole constellation",
+        f"{fs['fleet_events_per_year'] / 1e6:,.0f} million")
+    add("Radiation", "uncorrected_rate", "Upsets per second across the constellation that error correction cannot fix",
+        f"{fs['fleet_uncorrected_per_second']:.1f}")
+    add("Radiation", "shield_mass", "Mass of the aluminum shield around the compute rack",
+        f"{fs['shield_mass_kg']:,.0f} kg")
+    add("Radiation", "shield_fraction", "Shield mass as a share of the satellite",
+        f"{fs['shield_mass_fraction'] * 100:.1f}%")
+    thick = radiation.shield_mm_for_dose(fs["worst"]["shell"], radiation.GOOGLE_DOSE_RAD_PER_YEAR,
+                                         a.proton_solar_max_weight)
+    add("Radiation", "shield_worst", "Aluminum needed in the worst shell to reach 150 rad per year",
+        f"{thick:.0f} mm")
+    worst_array = max(r["array_fluence_vs_si_limit"] for r in fs["rows"])
+    add("Radiation", "array_exposure", "Worst-shell array exposure versus the fluence that cost silicon cells under 30%",
+        f"{worst_array:.2f} times")
     return out
 
 
