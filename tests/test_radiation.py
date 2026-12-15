@@ -234,6 +234,7 @@ def test_cli_prints_report_and_writes_figures(tmp_path, capsys):
     assert "RADIATION DAMAGE" in out and "Check against Google" in out
     assert (tmp_path / "radiation_dose_vs_shielding.png").exists()
     assert (tmp_path / "radiation_upsets.png").exists()
+    assert (tmp_path / "radiation_dose_by_source.png").exists()
 
 
 def test_cli_accepts_overrides(capsys):
