@@ -76,6 +76,9 @@ Three things stand out.
 
 | Aluminum | 550-568 km | 565-585 km | 686-718 km | 707-744 km | 946-978 km | 967-1,002 km | Mass over 5 m² |
 |---|---|---|---|---|---|---|---|
+| 0.5 mm | 99,223 | 132,934 | 217,505 | 211,435 | 633,194 | 468,071 | 6.7 kg |
+| 1 mm | 18,037 | 37,177 | 39,471 | 56,114 | 112,718 | 111,781 | 13.5 kg |
+| 2 mm | 6,240 | 12,510 | 12,925 | 18,700 | 35,503 | 36,516 | 27 kg |
 | 5 mm | 2,883 | 2,069 | 5,448 | 3,523 | 14,024 | 8,094 | 67 kg |
 | 10 mm | 2,116 | 980 | 3,925 | 1,857 | 9,991 | 4,673 | 135 kg |
 | 20 mm | 1,738 | 781 | 3,193 | 1,492 | 8,127 | 3,756 | 270 kg |
@@ -83,7 +86,9 @@ Three things stand out.
 
 *Dose over five years, rad(Si). Individual values carry a few percent of numerical noise from the tabulated energies.*
 
-Thin shielding is very effective, because electrons stop quickly: at 0.5 mm in the 565-585 km shell the model gives about 26,600 rad(Si) per year, nearly all from electrons. Beyond a centimeter or so the remaining dose is carried by protons energetic enough to cross the metal, and thicker shielding returns less and less: tripling the mass from 10 to 30 mm roughly halves the dose in the worst shell.
+The first millimeters of aluminum remove most of the dose, but not enough. In the 565-585 km shell, adding 0.5 mm cuts the dose from about 416,000 rad(Si) per year to about 26,600, nearly all of it from electrons; the table above shows that figure as 132,934 because it is a five-year total. Most of the electrons in this orbit have low energy and are stopped by a thin layer. Beyond about 5 mm the electrons are gone and what remains is carried by protons energetic enough to cross the metal, so thicker shielding returns less and less: tripling the mass from 10 to 30 mm roughly halves the dose in the worst shell. The figure below splits the yearly dose by source for two shells. **The thin-shield, electron-dominated part is the least checked part of the model**: the comparison with Google's published dose is at 10 mm, where protons dominate, and AE-8 has no polar or auroral electrons, so treat the values below about 3 mm as good to a factor of a few at best.
+
+![What the dose is made of, and what shielding removes](../figures/radiation_dose_by_source.png)
 
 Bringing the worst shell down to Google's 150 rad per year would take about 159 mm of aluminum. Over the placeholder 5 m² that is more than 2 tonnes, about nine tenths of the satellite's published mass of 2,333 kg. The practical options for the upper shells are a chip that tolerates more dose, a lower orbit, or much less shielded area; heavier shielding does not close the gap.
 
