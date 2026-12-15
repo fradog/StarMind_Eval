@@ -512,8 +512,49 @@ def print_report(a=None):
         f"{r['shell']} {shield_mm_for_dose(r['shell'], 150.0, a.proton_solar_max_weight):.1f} mm" for r in fs["rows"]))
 
 
+def _make_source_figure(outdir, a, plt):
+    """Dose per year versus shield thickness, split by what makes it, for two shells."""
+    mm = np.geomspace(0.1, 40.0, 90)
+    shells = [("565-585 km", "#e67e22"), ("946-978 km", "#8e44ad")]
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 5.2), sharey=True)
+    for ax, (name, color) in zip(axes, shells):
+        parts = [dose_rad_per_year(name, m, a.proton_solar_max_weight) for m in mm]
+        series = (("electrons", "#2980b9", "Trapped electrons"),
+                  ("protons", "#c0392b", "Trapped protons"),
+                  ("bremsstrahlung", "#7f8c8d", "X-rays from stopped electrons"),
+                  ("total", "black", "Total"))
+        for key, c, label in series:
+            y = np.array([p[key] for p in parts])
+            ax.plot(mm, np.where(y > 0, y, np.nan), color=c, linewidth=2.6 if key == "total" else 1.8,
+                    linestyle="-" if key == "total" else "--", label=label)
+        per_year_limit = a.chip_tid_tolerance_rad / a.design_life_years
+        ax.axhline(per_year_limit, color="black", linestyle=":", linewidth=1.3,
+                   label=f"Tolerance spread over {a.design_life_years:g} years")
+        ax.axvline(a.radiation_shield_mm_al, color="#7f8c8d", linestyle=":", linewidth=1.2)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_ylim(1, 1e6)
+        alt, inc = shell_orbit(name)
+        ax.set_title(f"{name} ({inc:.0f}° inclination)", fontsize=11, fontweight="bold")
+        ax.set_xlabel("Aluminum shield thickness (mm)", fontsize=10.5, fontweight="bold")
+        ax.grid(True, which="both", linestyle="--", alpha=0.3)
+        mass = lambda x: x * 1e-3 * AL_DENSITY_G_CM3 * 1000.0 * a.shielded_area_m2
+        unmass = lambda m: m / (1e-3 * AL_DENSITY_G_CM3 * 1000.0 * a.shielded_area_m2)
+        top = ax.secondary_xaxis("top", functions=(mass, unmass))
+        top.set_xlabel(f"Shield mass over {a.shielded_area_m2:g} m² (kg)", fontsize=9.5)
+    axes[0].set_ylabel("Dose per year, rad(Si)", fontsize=10.5, fontweight="bold")
+    axes[0].legend(fontsize=8.5, loc="lower left")
+    fig.suptitle("What the dose is made of, and what shielding removes", fontsize=12.5, fontweight="bold", y=1.0)
+    fig.tight_layout()
+    path = Path(outdir) / "radiation_dose_by_source.png"
+    fig.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
 def make_figures(outdir="figures", a=None):
-    """Save two figures: dose versus shield thickness, and upset rate by shell."""
+    """Save three figures: dose versus shield thickness for every shell, the dose split by
+    source for two shells, and the upset rate by shell."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -544,6 +585,8 @@ def make_figures(outdir="figures", a=None):
     fig.savefig(path, dpi=150)
     plt.close(fig)
     paths.append(path)
+
+    paths.append(_make_source_figure(outdir, a, plt))
 
     rows = shell_table(a)
     fig, ax = plt.subplots(figsize=(9.0, 5.2))
