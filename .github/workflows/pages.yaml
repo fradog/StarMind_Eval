@@ -34,7 +34,7 @@ jobs:
         run: pip install -e .
       - name: Stage the site (fixes links and copies figures)
         run: python -m starmind.site --out site_build
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:
